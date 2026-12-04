@@ -181,14 +181,16 @@ export function openPrintableStudySheetPdf(pkg: DisciplineStudyPackage): void {
         )}</h1>
       </div>
       <div style="text-align:right;font-size:12px;color:#475569;">
-        <strong>${pkg.questionsCount.toLocaleString("pt-BR")}</strong> questões reais FGV<br/>
+        <strong>Bancas:</strong> ${escapeHtml(
+          pkg.applicableBancas.map((b) => b.toUpperCase()).join(", ")
+        )}<br/>
         Gerado em ${new Date().toLocaleDateString("pt-BR")}
       </div>
     </div>
 
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:13px;line-height:1.55;">
       <strong>Visão Geral:</strong> ${escapeHtml(pkg.overview)}<br/>
-      <strong style="color:#0284C7;">Perfil de Cobrança FGV:</strong> ${escapeHtml(
+      <strong style="color:#0284C7;">Direcionamento para Provas:</strong> ${escapeHtml(
         pkg.fgvAngle
       )}
     </div>

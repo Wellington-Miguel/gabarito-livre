@@ -94,7 +94,7 @@ export function HighlightedLawViewer({
             <span>Vade Mecum & Normas Grifadas por Incidência</span>
           </h3>
           <p className="text-xs text-[#94A3B8]">
-            Os trechos grifados correspondem exatamente às exceções, prazos e gatilhos que a FGV altera nas alternativas.
+            Os trechos grifados correspondem exatamente às exceções, prazos e gatilhos que as bancas alteram nas alternativas.
           </p>
         </div>
 

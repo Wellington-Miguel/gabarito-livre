@@ -1,4 +1,4 @@
-import type { BancaSlug } from "./banca";
+import type { BancaSlug, CareerTrack } from "./banca";
 import type { DisciplineModule } from "./database";
 
 export type DisciplineCluster =
@@ -37,6 +37,7 @@ export interface HighlightedLawArticle {
   incidenceCount: number;
   officialUrl: string;
   practiceKeyword: string;
+  applicableBancas?: BancaSlug[];
 }
 
 export type OpenSourceKind =
@@ -82,6 +83,13 @@ export interface DisciplineStudyPackage {
   questionsCount: number;
   tier: "lote_1_aprofundado" | "estruturado_completo";
   overview: string;
+  /** Bancas em cuja grade programática esta disciplina é cobrada */
+  applicableBancas: BancaSlug[];
+  /** Carreiras às quais este material de apoio serve diretamente */
+  applicableCareers: CareerTrack[];
+  /** Como cada grande banca aborda especificamente esta disciplina */
+  bancaAngles: Partial<Record<BancaSlug, string>>;
+  /** Resumo legado / destaque rápido */
   fgvAngle: string;
   essentialTopics: EssentialTopicItem[];
   summarySections: SummarySection[];
@@ -101,6 +109,7 @@ export interface BancaReferenceItem {
   id: string;
   banca: BancaSlug;
   category: BancaReferenceCategory;
+  careerTags?: CareerTrack[];
   discipline: string;
   title: string;
   authorsOrSource: string;

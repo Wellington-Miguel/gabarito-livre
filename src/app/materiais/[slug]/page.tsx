@@ -23,6 +23,7 @@ import { InteractiveMindMap } from "@/components/materiais/InteractiveMindMap";
 import { HighlightedLawViewer } from "@/components/materiais/HighlightedLawViewer";
 import { openPrintableStudySheetPdf } from "@/components/materiais/pdf-sheet-exporter";
 import { CLUSTER_META, getStudyPackageBySlug } from "@/content/materiais";
+import { BANCA_PROFILES, CAREER_TRACKS } from "@/content/bancas/catalog";
 import { useMaterialsStudy } from "@/lib/hooks/use-materials-study";
 import { MaterialsRepository } from "@/lib/repositories/materials-repository";
 import { cn, formatNumber } from "@/lib/utils";
@@ -207,22 +208,53 @@ function MaterialDetailContent() {
               </p>
             </div>
 
-            {/* Card Compacto de Ponte com Banca em Foco */}
-            <Link
-              href={`/bancas/fgv?discipline=${encodeURIComponent(pkg.discipline)}`}
-              className="rounded-2xl bg-[#0F1B31] hover:bg-[#0086FF]/15 border border-[#0086FF]/35 p-4 max-w-sm transition-all group shrink-0"
-            >
-              <div className="flex items-center justify-between gap-2 mb-1">
+            {/* Card Multi-Banca & Multi-Carreira */}
+            <div className="rounded-2xl bg-[#0F1B31] border border-[#0086FF]/35 p-4 max-w-md space-y-2.5 shrink-0">
+              <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#92DEFF]">
                   <Target className="w-3.5 h-3.5 text-[#0086FF]" />
-                  Conexão Banca em Foco • FGV
+                  Vinculado a {pkg.applicableBancas.length} Bancas & Carreiras
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-[#0086FF] group-hover:translate-x-0.5 transition-transform" />
+                <Link
+                  href="/bancas"
+                  className="text-[11px] text-[#94A3B8] hover:text-white inline-flex items-center gap-0.5"
+                >
+                  <span>Bancas</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </Link>
               </div>
-              <p className="text-xs text-[#94A3B8] line-clamp-2 leading-relaxed">
-                {pkg.fgvAngle}
-              </p>
-            </Link>
+
+              <div className="flex flex-wrap gap-1.5">
+                {pkg.applicableBancas.map((bSlug) => {
+                  const bp = BANCA_PROFILES.find((b) => b.slug === bSlug);
+                  return (
+                    <Link
+                      key={bSlug}
+                      href={`/bancas/${bSlug}`}
+                      className="px-2.5 py-0.5 rounded-full bg-[#09182D] hover:bg-[#0086FF]/20 border border-white/[0.1] hover:border-[#0086FF]/50 text-[11px] font-medium text-white transition-colors"
+                    >
+                      {bp?.shortName ?? bSlug.toUpperCase()}
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap gap-1 pt-0.5">
+                {pkg.applicableCareers
+                  .filter((c) => c !== "geral")
+                  .map((cId) => {
+                    const cm = CAREER_TRACKS.find((c) => c.id === cId);
+                    return (
+                      <span
+                        key={cId}
+                        className="text-[10px] px-2 py-0.5 rounded-full bg-[#10B981]/12 border border-[#10B981]/30 text-[#10B981]"
+                      >
+                        {cm?.shortLabel ?? cId}
+                      </span>
+                    );
+                  })}
+              </div>
+            </div>
           </div>
 
           {/* Barra de Abas */}
@@ -297,6 +329,54 @@ function MaterialDetailContent() {
                   )}
                 </GlassCard>
               ))}
+
+              {/* Como Cada Grande Banca Cobra esta Disciplina */}
+              {Object.keys(pkg.bancaAngles).length > 0 && (
+                <GlassCard variant="glass" className="p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#92DEFF]">
+                        Adaptação Tática por Examinadora
+                      </span>
+                      <h3 className="text-base sm:text-lg font-semibold text-white">
+                        Como as Principais Bancas Cobram {pkg.discipline}
+                      </h3>
+                    </div>
+                    <Link
+                      href="/bancas"
+                      className="text-xs text-[#0086FF] hover:text-[#92DEFF] inline-flex items-center gap-1"
+                    >
+                      <span>Banca em Foco</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {Object.entries(pkg.bancaAngles)
+                      .filter(([, desc]) => Boolean(desc))
+                      .map(([bSlug, desc]) => {
+                        const bp = BANCA_PROFILES.find((b) => b.slug === bSlug);
+                        return (
+                          <Link
+                            key={bSlug}
+                            href={`/bancas/${bSlug}`}
+                            className="rounded-2xl bg-[#09182D] hover:bg-[#0086FF]/12 border border-white/[0.08] hover:border-[#0086FF]/40 p-4 space-y-1.5 transition-all"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-[#92DEFF]">
+                                {bp?.shortName ?? bSlug.toUpperCase()}
+                              </span>
+                              <ArrowUpRight className="w-3.5 h-3.5 text-[#94A3B8]" />
+                            </div>
+                            <p className="text-xs text-[#94A3B8] leading-relaxed">
+                              {desc}
+                            </p>
+                          </Link>
+                        );
+                      })}
+                  </div>
+                </GlassCard>
+              )}
 
               {/* Checklist de Revisão Rápida */}
               <GlassCard variant="glass" className="p-6 space-y-3">
@@ -424,12 +504,12 @@ function MaterialDetailContent() {
                   <ArrowUpRight className="w-3.5 h-3.5 text-[#94A3B8]" />
                 </button>
                 <Link
-                  href="/bancas/fgv?tab=dossie"
+                  href="/bancas"
                   className="w-full rounded-xl bg-[#09182D] hover:bg-[#0086FF]/15 border border-white/[0.08] p-3 text-left text-xs text-white flex items-center justify-between"
                 >
                   <span className="inline-flex items-center gap-2">
                     <Target className="w-4 h-4 text-[#10B981]" />
-                    Abrir Dossiê & Armadilhas da Banca FGV
+                    Escolher Minha Banca e Carreira em /bancas
                   </span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-[#94A3B8]" />
                 </Link>

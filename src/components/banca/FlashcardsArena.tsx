@@ -26,6 +26,7 @@ import {
 } from "@/lib/repositories/banca-study-repository";
 import { cn, getMaterialHref } from "@/lib/utils";
 import type {
+  BancaDisciplinePriority,
   BancaFlashcard,
   FlashcardKind,
   SrsCardProgress,
@@ -33,6 +34,8 @@ import type {
 } from "@/types/banca";
 
 interface FlashcardsArenaProps {
+  bancaShortName?: string;
+  availableDisciplines?: BancaDisciplinePriority[];
   officialCards: BancaFlashcard[];
   customCards: BancaFlashcard[];
   srsMap: Record<string, SrsCardProgress>;
@@ -47,7 +50,7 @@ interface FlashcardsArenaProps {
 
 const KIND_LABELS: Record<FlashcardKind, { label: string; color: string }> = {
   pegadinha_fgv: {
-    label: "Pegadinha FGV",
+    label: "Pegadinha da Banca",
     color: "bg-amber-500/15 text-amber-300 border-amber-400/30",
   },
   par_confuso: {
@@ -55,11 +58,11 @@ const KIND_LABELS: Record<FlashcardKind, { label: string; color: string }> = {
     color: "bg-[#0086FF]/15 text-[#92DEFF] border-[#0086FF]/35",
   },
   caso_concreto: {
-    label: "Caso Policial FGV",
+    label: "Caso Concreto",
     color: "bg-purple-500/15 text-purple-300 border-purple-400/30",
   },
   letra_lei_juris: {
-    label: "Lei + STF/STJ",
+    label: "Lei + Jurisprudência",
     color: "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30",
   },
   erro_pessoal: {
@@ -75,6 +78,8 @@ function formatIntervalLabel(days: number): string {
 }
 
 export function FlashcardsArena({
+  bancaShortName = "Banca",
+  availableDisciplines,
   officialCards,
   customCards,
   srsMap,
@@ -84,13 +89,14 @@ export function FlashcardsArena({
   onAddCustomCard,
   onDeleteCustomCard,
 }: FlashcardsArenaProps) {
+  const discList = availableDisciplines ?? FGV_POLICE_DISCIPLINES;
   const [queueMode, setQueueMode] = useState<"due" | "all" | "custom">("due");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
 
   const [newDisc, setNewDisc] = useState(
-    selectedDiscipline || FGV_POLICE_DISCIPLINES[0].discipline
+    selectedDiscipline || discList[0]?.discipline || "Língua Portuguesa"
   );
   const [newSubtopic, setNewSubtopic] = useState("");
   const [newFront, setNewFront] = useState("");
@@ -225,10 +231,10 @@ export function FlashcardsArena({
             }}
             className="rounded-full bg-[#09182D] border border-white/[0.12] px-4 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#0086FF]"
           >
-            <option value="">Todas as Disciplinas Policiais (9)</option>
-            {FGV_POLICE_DISCIPLINES.map((d) => (
+            <option value="">Todas as Disciplinas do Recorte ({discList.length})</option>
+            {discList.map((d) => (
               <option key={d.discipline} value={d.discipline}>
-                {d.shortLabel} ({d.policeWeightPercent}% da prova)
+                {d.shortLabel} (~{d.weightPercent}% peso)
               </option>
             ))}
           </select>
@@ -349,7 +355,9 @@ export function FlashcardsArena({
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-semibold text-[#92DEFF] mb-2">
                     <Brain className="w-3.5 h-3.5 text-[#0086FF]" />
-                    {flipped ? "Diagnóstico & Gabarito FGV" : "Desafio Tático FGV"}
+                    {flipped
+                      ? `Diagnóstico & Regra (${bancaShortName})`
+                      : `Desafio Tático • ${bancaShortName}`}
                   </span>
 
                   {!flipped ? (
@@ -370,7 +378,7 @@ export function FlashcardsArena({
                           <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
                           <div>
                             <strong className="text-amber-300">
-                              Alerta de Pegadinha FGV:{" "}
+                              Alerta de Pegadinha ({bancaShortName}):{" "}
                             </strong>
                             {activeCard.fgvAlert}
                           </div>
@@ -417,7 +425,7 @@ export function FlashcardsArena({
                       onClick={() => setFlipped(true)}
                     >
                       <Eye className="w-4 h-4" />
-                      Revelar Resposta FGV
+                      Revelar Resposta ({bancaShortName})
                     </PillButton>
                   </div>
                 ) : (
@@ -560,7 +568,7 @@ export function FlashcardsArena({
           <div className="w-full max-w-lg rounded-3xl bg-[#0F1B31] border border-white/[0.14] p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-white">
-                Novo Flashcard Pessoal (FGV)
+                Novo Flashcard Pessoal ({bancaShortName})
               </h3>
               <button
                 type="button"
@@ -582,7 +590,7 @@ export function FlashcardsArena({
                     onChange={(e) => setNewDisc(e.target.value)}
                     className="w-full rounded-2xl bg-[#09182D] border border-white/[0.12] px-3 py-2.5 text-xs text-white"
                   >
-                    {FGV_POLICE_DISCIPLINES.map((d) => (
+                    {discList.map((d) => (
                       <option key={d.discipline} value={d.discipline}>
                         {d.discipline}
                       </option>

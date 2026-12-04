@@ -1,7 +1,12 @@
 import { disciplineToSlug } from "@/lib/utils";
 import type { DisciplineStudyPackage } from "@/types/materials";
 
-export const DEEP_DISCIPLINE_PACKAGES: DisciplineStudyPackage[] = [
+export type BaseDisciplineStudyPackage = Omit<
+  DisciplineStudyPackage,
+  "applicableBancas" | "applicableCareers" | "bancaAngles"
+>;
+
+export const DEEP_DISCIPLINE_PACKAGES: BaseDisciplineStudyPackage[] = [
   {
     slug: disciplineToSlug("Língua Portuguesa"),
     discipline: "Língua Portuguesa",

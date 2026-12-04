@@ -1,6 +1,28 @@
-export type BancaSlug = "fgv" | "cebraspe" | "fcc" | "vunesp" | "cesgranrio";
+export type BancaSlug =
+  | "fgv"
+  | "cebraspe"
+  | "fcc"
+  | "vunesp"
+  | "cesgranrio"
+  | "ibfc"
+  | "aocp"
+  | "idecan";
 
-export type CareerTrack = "policial" | "geral";
+export type CareerTrack =
+  | "geral"
+  | "policial"
+  | "tribunais"
+  | "fiscal_controle"
+  | "administrativa"
+  | "bancaria"
+  | "saude_educacao";
+
+export interface CareerTrackMeta {
+  id: CareerTrack;
+  label: string;
+  shortLabel: string;
+  description: string;
+}
 
 export type SrsRating = "again" | "hard" | "good" | "easy";
 
@@ -15,32 +37,45 @@ export interface BancaProfile {
   slug: BancaSlug;
   name: string;
   shortName: string;
-  status: "active" | "coming_soon";
+  /**
+   * - full_questions_db: banco de questões completo integrado + arsenal tático
+   * - preconfigured_hub: espaço da banca ativo com perfil, dicas gerais/carreira, matriz e materiais vinculados
+   */
+  status: "full_questions_db" | "preconfigured_hub";
   tagline: string;
-  policeFocusSummary: string;
+  /** Resumo geral do DNA da banca independente de carreira */
+  generalSummary: string;
+  /** Resumo específico por carreira dentro desta banca */
+  careerSummaries: Partial<Record<CareerTrack, string>>;
+  /** Carreiras em que a banca tem forte atuação histórica */
+  supportedCareers: CareerTrack[];
   examStyleBadges: string[];
   stats: {
     uniqueQuestions: number;
     examsCount: number;
-    policeDisciplinesCount: number;
+    mappedDisciplinesCount: number;
     typicalFormat: string;
+    penaltyModel: string;
   };
 }
 
-export interface PoliceDisciplinePriority {
-  /** Nome exato em CANONICAL_DISCIPLINES para filtro 100% compatível em /questoes */
+export interface BancaDisciplinePriority {
+  /** Nome exato em CANONICAL_DISCIPLINES */
   discipline: string;
   shortLabel: string;
   module: "Conhecimentos Básicos" | "Conhecimentos Específicos";
-  /** Peso típico (%) nas provas policiais da FGV (PC, PM, Polícia Penal, Perícia) */
-  policeWeightPercent: number;
-  /** Nível de periculosidade / índice de pegadinhas na FGV */
+  /** Carreiras às quais este peso/alerta se aplica ("geral" = tronco comum da banca) */
+  careerTracks: CareerTrack[];
+  weightPercent: number;
   trapLevel: "Crítico" | "Alto" | "Moderado";
   hotTopics: string[];
   recommendedKeywords: string[];
   targetCargos: string[];
-  fgvTrapSummary: string;
+  bancaTrapSummary: string;
 }
+
+/** Alias de compatibilidade */
+export type PoliceDisciplinePriority = BancaDisciplinePriority;
 
 export interface BancaFlashcard {
   id: string;
@@ -103,7 +138,9 @@ export interface BancaFlowchart {
 }
 
 export type TipCategory =
+  | "estilo_geral_banca"
   | "dicionario_fgves"
+  | "dica_carreira"
   | "armadilha_policial"
   | "desempate_alternativas"
   | "checklist_prova";
@@ -117,7 +154,7 @@ export interface BancaTip {
   title: string;
   /** Frase ou comando clássico que aparece na prova */
   triggerPhrase?: string;
-  /** O que realmente significa na cabeça do examinador FGV */
+  /** O que realmente significa na cabeça do examinador */
   decodedMeaning: string;
   practicalExample: string;
   goldenRule: string;
@@ -128,6 +165,7 @@ export interface ConfusingPairDuelItem {
   id: string;
   banca: BancaSlug;
   discipline: string;
+  careerTags?: CareerTrack[];
   pairTitle: string;
   scenario: string;
   optionA: string;

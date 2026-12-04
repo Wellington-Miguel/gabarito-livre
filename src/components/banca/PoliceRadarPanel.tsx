@@ -8,39 +8,48 @@ import {
   Brain,
   CheckCircle2,
   Flame,
+  Layers,
   Library,
-  Shield,
   Target,
   Zap,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
-import { FGV_POLICE_DISCIPLINES } from "@/content/bancas/catalog";
+import { getCareerMeta } from "@/content/bancas/catalog";
 import { cn, getMaterialHref } from "@/lib/utils";
+import type {
+  BancaDisciplinePriority,
+  BancaProfile,
+  CareerTrack,
+} from "@/types/banca";
 import type { AnswerRecord } from "@/types/database";
 
 interface PoliceRadarPanelProps {
+  bancaProfile: BancaProfile;
+  career: CareerTrack;
+  disciplines: BancaDisciplinePriority[];
   answersList: AnswerRecord[];
   onJumpToFlashcards: (discipline: string) => void;
   onStartSprintForDiscipline: (discipline: string) => void;
 }
 
-const CARGO_PRESETS = [
-  { label: "Todos os Cargos Policiais", query: "" },
-  { label: "Investigador / Inspetor", query: "Investigador" },
-  { label: "Delegado de Polícia", query: "Delegado" },
-  { label: "Escrivão de Polícia", query: "Escrivão" },
-  { label: "Soldado / Oficial PM", query: "Polícia Militar" },
-  { label: "Policial Penal", query: "Penal" },
-  { label: "Perito Oficial", query: "Perito" },
-];
-
 export function PoliceRadarPanel({
+  bancaProfile,
+  career,
+  disciplines,
   answersList,
   onJumpToFlashcards,
   onStartSprintForDiscipline,
 }: PoliceRadarPanelProps) {
   const [selectedCargo, setSelectedCargo] = useState("");
+  const careerMeta = getCareerMeta(career);
+
+  const cargoOptions = useMemo(() => {
+    const unique = Array.from(
+      new Set(disciplines.flatMap((d) => d.targetCargos))
+    ).filter((c) => c && c !== "Todos os Cargos" && c !== "Todos os Cargos Públicos");
+    return unique.slice(0, 8);
+  }, [disciplines]);
 
   const enrichedDisciplines = useMemo(() => {
     const byDisc = new Map<string, { total: number; correct: number }>();
@@ -52,47 +61,48 @@ export function PoliceRadarPanel({
       byDisc.set(ans.discipline, cur);
     }
 
-    return FGV_POLICE_DISCIPLINES.map((d) => {
-      const stats = byDisc.get(d.discipline) ?? { total: 0, correct: 0 };
-      const accuracy =
-        stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : null;
+    return disciplines
+      .map((d) => {
+        const stats = byDisc.get(d.discipline) ?? { total: 0, correct: 0 };
+        const accuracy =
+          stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : null;
 
-      // Índice de prioridade combinando Peso Policial na FGV + Lacuna de Desempenho
-      let urgencyScore = d.policeWeightPercent * 2;
-      let statusLabel = "Diagnóstico Pendente";
-      let statusColor = "bg-white/[0.06] text-[#92DEFF] border-white/[0.12]";
+        let urgencyScore = d.weightPercent * 2;
+        let statusLabel = "Diagnóstico Pendente";
+        let statusColor = "bg-white/[0.06] text-[#92DEFF] border-white/[0.12]";
 
-      if (accuracy === null || stats.total < 5) {
-        urgencyScore += 25;
-        statusLabel =
-          stats.total === 0
-            ? "Sem diagnóstico (0 questões)"
-            : `Amostra baixa (${stats.total}/5)`;
-        statusColor = "bg-[#0086FF]/15 text-[#92DEFF] border-[#0086FF]/35";
-      } else if (accuracy < 65) {
-        urgencyScore += (70 - accuracy) * 1.4;
-        statusLabel = `Alerta Crítico (${accuracy}%)`;
-        statusColor = "bg-rose-500/15 text-rose-300 border-rose-400/35";
-      } else if (accuracy < 78) {
-        urgencyScore += (80 - accuracy) * 0.8;
-        statusLabel = `Em Evolução (${accuracy}%)`;
-        statusColor = "bg-amber-500/15 text-amber-300 border-amber-400/35";
-      } else {
-        statusLabel = `Forte (${accuracy}%)`;
-        statusColor = "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/35";
-      }
+        if (accuracy === null || stats.total < 5) {
+          urgencyScore += 25;
+          statusLabel =
+            stats.total === 0
+              ? "Sem diagnóstico (0 questões)"
+              : `Amostra baixa (${stats.total}/5)`;
+          statusColor = "bg-[#0086FF]/15 text-[#92DEFF] border-[#0086FF]/35";
+        } else if (accuracy < 65) {
+          urgencyScore += (70 - accuracy) * 1.4;
+          statusLabel = `Alerta Crítico (${accuracy}%)`;
+          statusColor = "bg-rose-500/15 text-rose-300 border-rose-400/35";
+        } else if (accuracy < 78) {
+          urgencyScore += (80 - accuracy) * 0.8;
+          statusLabel = `Em Evolução (${accuracy}%)`;
+          statusColor = "bg-amber-500/15 text-amber-300 border-amber-400/35";
+        } else {
+          statusLabel = `Forte (${accuracy}%)`;
+          statusColor = "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/35";
+        }
 
-      return {
-        ...d,
-        solved: stats.total,
-        correct: stats.correct,
-        accuracy,
-        urgencyScore,
-        statusLabel,
-        statusColor,
-      };
-    }).sort((a, b) => b.urgencyScore - a.urgencyScore);
-  }, [answersList]);
+        return {
+          ...d,
+          solved: stats.total,
+          correct: stats.correct,
+          accuracy,
+          urgencyScore,
+          statusLabel,
+          statusColor,
+        };
+      })
+      .sort((a, b) => b.urgencyScore - a.urgencyScore);
+  }, [answersList, disciplines]);
 
   const topPriority = enrichedDisciplines[0];
 
@@ -105,21 +115,29 @@ export function PoliceRadarPanel({
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0086FF]/15 border border-[#0086FF]/35 text-xs font-medium text-[#92DEFF]">
                 <Flame className="w-3.5 h-3.5 text-[#0086FF]" />
-                <span>Prioridade Nº 1 para Sua Aprovação Policial na FGV</span>
+                <span>
+                  Prioridade Nº 1 • {bancaProfile.shortName} ({careerMeta.shortLabel})
+                </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-semibold text-white">
                 Ataque agora:{" "}
                 <span className="text-ice-gradient">
                   {topPriority.discipline}
                 </span>{" "}
-                ({topPriority.policeWeightPercent}% do peso médio policial)
+                (~{topPriority.weightPercent}% de peso típico)
               </h3>
               <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
-                {topPriority.fgvTrapSummary}
+                {topPriority.bancaTrapSummary}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link href={getMaterialHref(topPriority.discipline)}>
+                <PillButton type="button" variant="outline" size="md">
+                  <Library className="w-4 h-4 text-[#10B981]" />
+                  Estudar Material & Mapa
+                </PillButton>
+              </Link>
               <PillButton
                 type="button"
                 variant="primary"
@@ -129,7 +147,7 @@ export function PoliceRadarPanel({
                 }
               >
                 <Zap className="w-4 h-4" />
-                Iniciar Sprint 15m nesta Matéria
+                Sprint 15m
               </PillButton>
               <PillButton
                 type="button"
@@ -138,46 +156,54 @@ export function PoliceRadarPanel({
                 onClick={() => onJumpToFlashcards(topPriority.discipline)}
               >
                 <Brain className="w-4 h-4 text-[#0086FF]" />
-                Revisar Flashcards
+                Flashcards
               </PillButton>
             </div>
           </div>
         </GlassCard>
       )}
 
-      {/* Filtro de Cargo Policial Alvo para disparo em /questoes */}
+      {/* Cabeçalho da Matriz + Filtro Opcional de Cargo */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h4 className="text-base font-semibold text-white flex items-center gap-2">
-            <Shield className="w-4 h-4 text-[#0086FF]" />
-            Matriz Tática Carreiras Policiais FGV (Pareto 80/20)
+            <Layers className="w-4 h-4 text-[#0086FF]" />
+            <span>
+              Matriz de Disciplinas — {bancaProfile.shortName} • {careerMeta.label}
+            </span>
           </h4>
           <p className="text-xs text-[#94A3B8]">
-            Ordenada automaticamente cruzando o peso real nos editais policiais FGV com o seu índice de acerto atual.
+            Ordenada automaticamente cruzando o peso nos editais deste recorte com o seu índice de acerto atual.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-[#94A3B8] shrink-0">Focar cargo:</span>
-          <select
-            value={selectedCargo}
-            onChange={(e) => setSelectedCargo(e.target.value)}
-            className="rounded-full bg-[#09182D] border border-white/[0.12] px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#0086FF]"
-          >
-            {CARGO_PRESETS.map((c) => (
-              <option key={c.label} value={c.query}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        {cargoOptions.length > 0 && (
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-[#94A3B8] shrink-0">Refinar cargo:</span>
+            <select
+              value={selectedCargo}
+              onChange={(e) => setSelectedCargo(e.target.value)}
+              className="rounded-full bg-[#09182D] border border-white/[0.12] px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#0086FF]"
+            >
+              <option value="">Todos os cargos deste foco</option>
+              {cargoOptions.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
-      {/* Lista de Disciplinas Policiais */}
+      {/* Grid de Disciplinas */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {enrichedDisciplines.map((item, idx) => {
           const params = new URLSearchParams();
           params.set("discipline", item.discipline);
+          if (bancaProfile.status === "full_questions_db") {
+            params.set("banca", bancaProfile.shortName);
+          }
           if (selectedCargo) params.set("cargo", selectedCargo);
           const questoesUrl = `/questoes?${params.toString()}`;
 
@@ -194,12 +220,12 @@ export function PoliceRadarPanel({
                       {idx + 1}
                     </span>
                     <span className="text-xs font-semibold text-[#92DEFF]">
-                      Peso Policial ~{item.policeWeightPercent}%
+                      Peso ~{item.weightPercent}%
                     </span>
                     {item.trapLevel === "Crítico" && (
                       <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
                         <AlertTriangle className="w-3 h-3" />
-                        Pegadinha Alta
+                        Alta Pegadinha
                       </span>
                     )}
                   </div>
@@ -219,14 +245,13 @@ export function PoliceRadarPanel({
                     {item.discipline}
                   </h5>
                   <p className="text-xs text-[#94A3B8] mt-1 leading-relaxed">
-                    {item.fgvTrapSummary}
+                    {item.bancaTrapSummary}
                   </p>
                 </div>
 
-                {/* Barra de Peso Visual */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] text-[#94A3B8]">
-                    <span>Incidência nas Provas Policiais FGV</span>
+                    <span>Relevância no Edital ({careerMeta.shortLabel})</span>
                     <span className="text-white tabular-nums">
                       {item.solved} resolvidas
                     </span>
@@ -235,13 +260,13 @@ export function PoliceRadarPanel({
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-[#0086FF] to-[#92DEFF]"
                       style={{
-                        width: `${Math.min(100, item.policeWeightPercent * 3.8)}%`,
+                        width: `${Math.min(100, item.weightPercent * 3.5)}%`,
                       }}
                     />
                   </div>
                 </div>
 
-                {/* Tópicos Quentes Clicáveis */}
+                {/* Subtópicos Clicáveis */}
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {item.hotTopics.slice(0, 3).map((topic, tIdx) => {
                     const kw = item.recommendedKeywords[tIdx] ?? "";
@@ -254,7 +279,7 @@ export function PoliceRadarPanel({
                         key={topic}
                         href={`/questoes?${kwParams.toString()}`}
                         className="text-[11px] px-2.5 py-1 rounded-full bg-[#09182D] hover:bg-[#0086FF]/15 border border-white/[0.08] hover:border-[#0086FF]/40 text-white/85 transition-colors"
-                        title="Abrir questões reais deste subtópico"
+                        title="Abrir questões deste subtópico"
                       >
                         {topic}
                       </Link>
@@ -294,7 +319,7 @@ export function PoliceRadarPanel({
 
                 <Link href={questoesUrl}>
                   <PillButton variant="outline" size="sm">
-                    <span>Questões {selectedCargo ? `(${selectedCargo})` : "FGV"}</span>
+                    <span>Treinar Questões</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </PillButton>
                 </Link>
@@ -304,11 +329,10 @@ export function PoliceRadarPanel({
         })}
       </div>
 
-      {/* Rodapé informativo */}
       <div className="rounded-2xl bg-[#09182D]/70 border border-white/[0.08] p-4 flex items-center gap-3 text-xs text-[#94A3B8]">
         <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
         <span>
-          Dica: Clique diretamente em qualquer tag de subtópico acima para abrir as questões reais da FGV já filtradas por disciplina, palavra-chave e cargo policial.
+          Cada disciplina acima conecta-se diretamente ao <strong>Material de Apoio Universal</strong> (resumos, mapas mentais, leis grifadas e apostilas PDF) e ao explorador de questões.
         </span>
       </div>
     </div>

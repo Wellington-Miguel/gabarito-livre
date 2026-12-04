@@ -157,12 +157,12 @@ export function ConfusingPairsDuel({
               {isCorrect ? (
                 <span className="inline-flex items-center gap-2 text-[#10B981]">
                   <CheckCircle2 className="w-5 h-5" />
-                  Na mosca! Você escapou da armadilha da FGV.
+                  Na mosca! Você escapou da armadilha de prova.
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-2 text-rose-400">
                   <XCircle className="w-5 h-5" />
-                  Caiu na casca de banana! O correto na FGV é a opção{" "}
+                  Caiu na casca de banana! O correto em prova é a opção{" "}
                   {current.correctOption}.
                 </span>
               )}

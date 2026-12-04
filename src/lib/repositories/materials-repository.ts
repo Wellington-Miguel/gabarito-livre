@@ -1,5 +1,5 @@
 import { ALL_STUDY_PACKAGES, getStudyPackageBySlug } from "@/content/materiais";
-import { FGV_BANCA_REFERENCES } from "@/content/bancas/fgv";
+import { resolveBancaContent } from "@/content/bancas/multi-banca-content";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { BancaSlug } from "@/types/banca";
 import type {
@@ -302,6 +302,9 @@ export class MaterialsRepository {
           questionsCount: Number(d.questions_count ?? localPkg?.questionsCount ?? 0),
           tier: (d.tier as DisciplineStudyPackage["tier"]) ?? localPkg?.tier ?? "estruturado_completo",
           overview: String(d.overview ?? localPkg?.overview ?? ""),
+          applicableBancas: localPkg?.applicableBancas ?? ["fgv", "cebraspe", "fcc", "vunesp"],
+          applicableCareers: localPkg?.applicableCareers ?? ["geral"],
+          bancaAngles: localPkg?.bancaAngles ?? {},
           fgvAngle: String(d.fgv_angle ?? localPkg?.fgvAngle ?? ""),
           essentialTopics: Array.isArray(d.essential_topics) && d.essential_topics.length > 0
             ? (d.essential_topics as DisciplineStudyPackage["essentialTopics"])
@@ -360,7 +363,7 @@ export class MaterialsRepository {
   static async fetchBancaReferences(
     banca: BancaSlug = "fgv"
   ): Promise<BancaReferenceItem[]> {
-    const base = banca === "fgv" ? FGV_BANCA_REFERENCES : [];
+    const base = resolveBancaContent(banca, "geral").references;
     if (!isSupabaseConfigured()) return base;
 
     try {

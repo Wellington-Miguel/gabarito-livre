@@ -76,7 +76,7 @@ export function FlowchartExplorer({
       {/* Lista Lateral de Árvores de Decisão */}
       <div className="lg:col-span-4 space-y-3">
         <div className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8] px-1">
-          Árvores de Resolução FGV ({flowcharts.length})
+          Árvores de Decisão Táticas ({flowcharts.length})
         </div>
         {flowcharts.map((flow) => {
           const active = flow.id === activeFlow.id;
@@ -192,7 +192,7 @@ export function FlowchartExplorer({
 
                   <div className="space-y-2.5">
                     <span className="text-xs text-[#94A3B8] block px-1">
-                      Selecione o cenário do enunciado da FGV:
+                      Selecione o cenário descrito no enunciado da prova:
                     </span>
                     {currentNode.options?.map((opt) => (
                       <button
@@ -242,7 +242,7 @@ export function FlowchartExplorer({
                       <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
                       <div>
                         <strong className="text-amber-300">
-                          Cuidado na Prova FGV:{" "}
+                          Cuidado em Prova:{" "}
                         </strong>
                         {currentNode.fgvTrapNote}
                       </div>

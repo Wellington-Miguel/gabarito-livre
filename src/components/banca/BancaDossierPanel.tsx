@@ -16,6 +16,7 @@ import {
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
 import { CANONICAL_DISCIPLINES } from "@/lib/constants";
+import { getBancaProfile } from "@/content/bancas/catalog";
 import { MaterialsRepository } from "@/lib/repositories/materials-repository";
 import { cn, formatNumber, getMaterialHref } from "@/lib/utils";
 import type { BancaSlug } from "@/types/banca";
@@ -52,6 +53,8 @@ const CATEGORY_LABELS: Record<
 };
 
 export function BancaDossierPanel({ banca }: BancaDossierPanelProps) {
+  const profile = getBancaProfile(banca);
+  const shortName = profile?.shortName ?? banca.toUpperCase();
   const [references, setReferences] = useState<BancaReferenceItem[]>([]);
   const [category, setCategory] = useState<BancaReferenceCategory | "all">("all");
 
@@ -113,10 +116,10 @@ export function BancaDossierPanel({ banca }: BancaDossierPanelProps) {
           <div>
             <div className="inline-flex items-center gap-2 text-xs text-[#92DEFF] mb-1">
               <FileSearch className="w-4 h-4 text-[#0086FF]" />
-              <span>Termômetro Real na Base Auditada (58.336 Questões)</span>
+              <span>Termômetro de Incidência no Acervo de Questões</span>
             </div>
             <h3 className="text-lg sm:text-xl font-semibold text-white">
-              Pesquisar Incidência de Lei, Súmula ou Tema na FGV
+              Pesquisar Incidência de Lei, Súmula ou Tema em Provas
             </h3>
             <p className="text-xs text-[#94A3B8] mt-1">
               Consulte em tempo real quantas vezes um artigo, autor, súmula ou instituto apareceu nos enunciados da banca e vá direto para o Material de Apoio ou para as questões.
@@ -280,10 +283,12 @@ export function BancaDossierPanel({ banca }: BancaDossierPanelProps) {
           <div>
             <h3 className="text-lg sm:text-xl font-semibold text-white flex items-center gap-2">
               <BookMarked className="w-5 h-5 text-[#0086FF]" />
-              <span>Dossiê de Referências, Bibliografia & Fontes da FGV</span>
+              <span>
+                Dossiê de Referências, Bibliografia & Fontes — {shortName}
+              </span>
             </h3>
             <p className="text-xs text-[#94A3B8]">
-              De onde os examinadores da FGV retiram os textos, os casos concretos e o gabarito oficial — com ponte direta para nossa Biblioteca de Materiais.
+              De onde os examinadores da {shortName} retiram os textos, os casos práticos e o gabarito oficial — com ponte direta para nossa Biblioteca de Materiais.
             </p>
           </div>
 

@@ -5,7 +5,8 @@ import {
   getStudyPackageByDiscipline,
   getStudyPackageBySlug,
 } from "@/content/materiais";
-import { FGV_BANCA_REFERENCES } from "@/content/bancas/fgv";
+import { resolveBancaContent } from "@/content/bancas/multi-banca-content";
+import type { BancaSlug } from "@/types/banca";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -36,12 +37,13 @@ export async function GET(request: NextRequest) {
   }
 
   if (banca) {
-    const refs =
-      banca.toLowerCase() === "fgv" ? FGV_BANCA_REFERENCES : [];
+    const slugBanca = banca.toLowerCase() as BancaSlug;
+    const bundle = resolveBancaContent(slugBanca, "geral");
     return NextResponse.json({
-      banca: banca.toLowerCase(),
-      total: refs.length,
-      references: refs,
+      banca: slugBanca,
+      total: bundle.references.length,
+      references: bundle.references,
+      tips: bundle.tips,
     });
   }
 
@@ -61,6 +63,8 @@ export async function GET(request: NextRequest) {
       module: p.module,
       cluster: p.cluster,
       tier: p.tier,
+      applicableBancas: p.applicableBancas,
+      applicableCareers: p.applicableCareers,
       questionsCount: p.questionsCount,
       topicsCount: p.essentialTopics.length,
       lawsCount: p.highlightedLaws.length,

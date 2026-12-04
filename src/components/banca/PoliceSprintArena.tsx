@@ -20,6 +20,7 @@ import { fetchQuestionsPage } from "@/lib/repositories/data-repository";
 import { isCardDue } from "@/lib/repositories/banca-study-repository";
 import { useStudy } from "@/providers/study-provider";
 import type {
+  BancaDisciplinePriority,
   BancaFlashcard,
   BancaTip,
   SrsCardProgress,
@@ -28,6 +29,8 @@ import type {
 import type { QuestionWithContext } from "@/types/database";
 
 interface PoliceSprintArenaProps {
+  bancaShortName?: string;
+  availableDisciplines?: BancaDisciplinePriority[];
   initialDiscipline: string;
   tips: BancaTip[];
   flashcards: BancaFlashcard[];
@@ -40,6 +43,8 @@ interface PoliceSprintArenaProps {
 type SprintStep = "setup" | "briefing" | "flashcards" | "questions" | "done";
 
 export function PoliceSprintArena({
+  bancaShortName = "Banca",
+  availableDisciplines,
   initialDiscipline,
   tips,
   flashcards,
@@ -48,9 +53,10 @@ export function PoliceSprintArena({
   onReviewCard,
   onFinishSprint,
 }: PoliceSprintArenaProps) {
+  const discList = availableDisciplines ?? FGV_POLICE_DISCIPLINES;
   const { answersMap } = useStudy();
   const [discipline, setDiscipline] = useState(
-    initialDiscipline || FGV_POLICE_DISCIPLINES[0].discipline
+    initialDiscipline || discList[0]?.discipline || "Língua Portuguesa"
   );
   const [step, setStep] = useState<SprintStep>("setup");
 
@@ -93,7 +99,7 @@ export function PoliceSprintArena({
     try {
       const res = await fetchQuestionsPage(
         {
-          banca: "FGV",
+          banca: "",
           discipline,
           module: "",
           year: "",
@@ -153,16 +159,16 @@ export function PoliceSprintArena({
               </div>
 
               <h3 className="text-2xl sm:text-3xl font-semibold text-white leading-tight">
-                Sprint Tático FGV —{" "}
+                Sprint Tático • {bancaShortName} —{" "}
                 <span className="text-ice-gradient">Ciclo Completo</span>
               </h3>
 
               <p className="text-sm text-[#94A3B8] leading-relaxed">
                 Sem perder tempo escolhendo filtros: o Sprint encadeia{" "}
-                <strong className="text-white">1 Briefing de Pegadinha</strong>{" "}
+                <strong className="text-white">1 Briefing de Dica da Banca</strong>{" "}
                 + <strong className="text-white">4 Flashcards SRS</strong> +{" "}
                 <strong className="text-white">
-                  5 Questões Inéditas da FGV
+                  5 Questões Reais da Matéria
                 </strong>{" "}
                 direto do banco oficial em uma única sessão guiada.
               </p>
@@ -173,7 +179,7 @@ export function PoliceSprintArena({
                     Etapa 1 (2m)
                   </span>
                   <p className="text-xs text-[#94A3B8] mt-1">
-                    Pílula Dicionário FGVês
+                    Dica da {bancaShortName}
                   </p>
                 </div>
                 <div className="rounded-2xl bg-[#09182D] border border-white/[0.08] p-3.5">
@@ -189,7 +195,7 @@ export function PoliceSprintArena({
                     Etapa 3 (8m)
                   </span>
                   <p className="text-xs text-[#94A3B8] mt-1">
-                    5 Questões Reais FGV
+                    5 Questões Reais
                   </p>
                 </div>
               </div>
@@ -207,16 +213,16 @@ export function PoliceSprintArena({
 
                 <div>
                   <label className="block text-xs text-[#94A3B8] mb-1.5">
-                    Escolha a Disciplina Policial do Sprint
+                    Escolha a Disciplina do Sprint
                   </label>
                   <select
                     value={discipline}
                     onChange={(e) => setDiscipline(e.target.value)}
                     className="w-full rounded-2xl bg-[#0F1B31] border border-white/[0.14] px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0086FF]"
                   >
-                    {FGV_POLICE_DISCIPLINES.map((d) => (
+                    {discList.map((d) => (
                       <option key={d.discipline} value={d.discipline}>
-                        {d.discipline} (~{d.policeWeightPercent}%)
+                        {d.discipline} (~{d.weightPercent}%)
                       </option>
                     ))}
                   </select>

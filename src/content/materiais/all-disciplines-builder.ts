@@ -1,5 +1,6 @@
 import { CANONICAL_DISCIPLINES, type DisciplineMeta } from "@/lib/constants";
 import { disciplineToSlug } from "@/lib/utils";
+import type { BancaSlug, CareerTrack } from "@/types/banca";
 import type {
   DisciplineCluster,
   DisciplineStudyPackage,
@@ -8,7 +9,10 @@ import type {
   MindMapNode,
   OpenSourceResource,
 } from "@/types/materials";
-import { DEEP_DISCIPLINE_PACKAGES } from "./deep-packages";
+import {
+  DEEP_DISCIPLINE_PACKAGES,
+  type BaseDisciplineStudyPackage,
+} from "./deep-packages";
 
 interface DomainBlueprint {
   cluster: DisciplineCluster;
@@ -418,6 +422,142 @@ function getClusterDefaultSources(
   }
 }
 
+function inferMultiBancaAndCareers(
+  discipline: string,
+  cluster: DisciplineCluster,
+  fgvAngle: string
+): Pick<
+  DisciplineStudyPackage,
+  "applicableBancas" | "applicableCareers" | "bancaAngles"
+> {
+  const n = discipline.toLowerCase();
+
+  let applicableCareers: CareerTrack[] = ["geral", "administrativa"];
+  let applicableBancas: BancaSlug[] = [
+    "fgv",
+    "cebraspe",
+    "fcc",
+    "vunesp",
+    "cesgranrio",
+    "ibfc",
+    "aocp",
+    "idecan",
+  ];
+
+  if (
+    n === "língua portuguesa" ||
+    n === "informática" ||
+    n === "raciocínio lógico-matemático" ||
+    n === "atualidades" ||
+    n.includes("conhecimentos básicos")
+  ) {
+    applicableCareers = [
+      "geral",
+      "policial",
+      "tribunais",
+      "fiscal_controle",
+      "administrativa",
+      "bancaria",
+      "saude_educacao",
+    ];
+  } else if (n.includes("penal") || n.includes("criminologia")) {
+    applicableCareers = ["policial", "tribunais"];
+    applicableBancas = ["fgv", "cebraspe", "fcc", "vunesp", "ibfc", "aocp", "idecan"];
+  } else if (
+    n.includes("constitucional") ||
+    n === "direito administrativo" ||
+    n.includes("legislação específica") ||
+    n.includes("direitos humanos") ||
+    n.includes("noções de direito")
+  ) {
+    applicableCareers = [
+      "geral",
+      "policial",
+      "tribunais",
+      "fiscal_controle",
+      "administrativa",
+    ];
+  } else if (
+    n.includes("civil") ||
+    n.includes("eleitoral") ||
+    n.includes("trabalho") ||
+    n.includes("criança") ||
+    n.includes("consumidor") ||
+    n.includes("notarial") ||
+    n.includes("empresarial") ||
+    n.includes("previdenciário") ||
+    n.includes("ambiental") ||
+    n.includes("urbanístico") ||
+    n.includes("internacional")
+  ) {
+    applicableCareers = ["tribunais", "administrativa"];
+    applicableBancas = ["fgv", "cebraspe", "fcc", "vunesp", "aocp", "ibfc"];
+  } else if (
+    n.includes("tributário") ||
+    n.includes("auditoria") ||
+    n.includes("contabilidade") ||
+    n.includes("afo") ||
+    n.includes("estatística")
+  ) {
+    applicableCareers = n.includes("contabilidade")
+      ? ["fiscal_controle", "policial", "administrativa", "tribunais"]
+      : ["fiscal_controle", "administrativa", "tribunais"];
+    applicableBancas = ["fgv", "cebraspe", "fcc", "vunesp", "cesgranrio", "aocp", "idecan"];
+  } else if (
+    n.includes("economia") ||
+    n.includes("matemática financeira") ||
+    n === "matemática" ||
+    n.includes("inglês") ||
+    n.includes("inglesa")
+  ) {
+    applicableCareers = ["bancaria", "fiscal_controle", "administrativa", "geral"];
+    applicableBancas = ["cesgranrio", "cebraspe", "fgv", "fcc", "vunesp", "ibfc"];
+  } else if (n.includes("tecnologia da informação")) {
+    applicableCareers = [
+      "fiscal_controle",
+      "bancaria",
+      "policial",
+      "tribunais",
+      "administrativa",
+    ];
+  } else if (cluster === "saude_biologicas" || n.includes("pedagogia") || n.includes("serviço social")) {
+    applicableCareers = ["saude_educacao"];
+    applicableBancas = ["fgv", "ibfc", "vunesp", "aocp", "cebraspe", "idecan"];
+  } else if (cluster === "engenharia_ciencias") {
+    applicableCareers = ["administrativa", "policial", "fiscal_controle"];
+    applicableBancas = ["fgv", "cebraspe", "fcc", "cesgranrio", "vunesp", "aocp"];
+  } else if (cluster === "regional_geral") {
+    applicableCareers = ["geral", "policial", "administrativa", "tribunais", "saude_educacao"];
+    applicableBancas = ["fgv", "cebraspe", "ibfc", "fcc", "idecan"];
+  }
+
+  const bancaAngles: Partial<Record<BancaSlug, string>> = {
+    fgv: fgvAngle,
+    cebraspe:
+      cluster === "juridico_policial"
+        ? "No Cebraspe (Certo/Errado), exige cruzamento da letra legal com informativos do STF/STJ e atenção cirúrgica a advérbios restritivos."
+        : cluster === "linguagens_humanas"
+          ? "No Cebraspe, prioriza julgamento de reescritura de trechos do texto, pontuação de adjuntos deslocados e referências coesivas."
+          : "No Cebraspe, cobra aplicação conceitual direta em itens interdependentes, exigindo gestão estratégica de itens deixados em branco.",
+    fcc:
+      cluster === "juridico_policial"
+        ? "Na FCC, predomina a fidelidade técnica à letra expressa da lei (prazos, quóruns e competências) somada às súmulas consolidadas."
+        : "Na FCC, privilegia a norma padrão clássica, definições consagradas da bibliografia tradicional e enunciados diretos sem pegadinhas ambíguas.",
+    vunesp:
+      "Na Vunesp, destaca-se pela altíssima literalidade nos artigos/normas do edital e repetição consistente dos tópicos clássicos (corte 85%+).",
+    cesgranrio:
+      applicableBancas.includes("cesgranrio")
+        ? "Na Cesgranrio (Bancos/Estatais/CNU), contextualiza os conceitos em situações contemporâneas de gestão, políticas públicas e regulação."
+        : undefined,
+  };
+
+  return {
+    applicableBancas,
+    applicableCareers,
+    bancaAngles,
+  };
+}
+
 function buildStructuredPackage(meta: DisciplineMeta): DisciplineStudyPackage {
   const slug = disciplineToSlug(meta.name);
   const custom = SPECIFIC_BLUEPRINTS[meta.name];
@@ -495,14 +635,16 @@ function buildStructuredPackage(meta: DisciplineMeta): DisciplineStudyPackage {
   const overview =
     custom?.overview ??
     (isRegional
-      ? `Estudo integrado de ${meta.name} (${meta.count.toLocaleString("pt-BR")} questões catalogadas na FGV), abrangendo formação histórica, geopolítica, biomas, hidrografia, matriz econômica e indicadores oficiais do IBGE.`
-      : `Guia estruturado de ${meta.name} alinhado às ${meta.count.toLocaleString("pt-BR")} questões reais da base FGV (${meta.module}), cobrindo fundamentos teóricos, marcos normativos e resolução orientada por incidência.`);
+      ? `Estudo integrado de ${meta.name} (${meta.count.toLocaleString("pt-BR")} questões catalogadas), abrangendo formação histórica, geopolítica, biomas, hidrografia, matriz econômica e indicadores oficiais do IBGE.`
+      : `Guia teórico estruturado de ${meta.name} (${meta.module}), cobrindo fundamentos essenciais, marcos normativos, mapas mentais e fontes abertas aplicáveis às principais bancas do país.`);
 
   const fgvAngle =
     custom?.fgvAngle ??
     (isRegional
-      ? `Em ${meta.name}, a FGV evita decoreba isolada de datas irrelevantes e cobra a relação entre processos históricos de ocupação, eixos econômicos, logística, biomas e dados oficiais do Censo/IBGE.`
-      : `Nas provas de ${meta.name}, a FGV privilegia situações práticas contextualizadas, exigindo domínio de conceitos-chave, distinção entre institutos próximos e atualização normativa.`);
+      ? `Na FGV e bancas nacionais, evita-se decoreba isolada de datas, cobrando a relação entre processos de ocupação, logística, biomas e dados do Censo/IBGE.`
+      : `Na FGV, privilegia-se a resolução de casos concretos contextualizados; já em FCC/Vunesp/IBFC predomina a cobrança literal das normas e conceitos estruturantes.`);
+
+  const multiMeta = inferMultiBancaAndCareers(meta.name, cluster, fgvAngle);
 
   const mindMap: MindMapNode = {
     id: `${slug}-root`,
@@ -581,20 +723,21 @@ function buildStructuredPackage(meta: DisciplineMeta): DisciplineStudyPackage {
     questionsCount: meta.count,
     tier: custom ? "lote_1_aprofundado" : "estruturado_completo",
     overview,
+    ...multiMeta,
     fgvAngle,
     essentialTopics: topicsList,
     summarySections: [
       {
-        heading: `1. Panorama Estratégico de ${meta.name} (${meta.count.toLocaleString("pt-BR")} questões)`,
+        heading: `1. Panorama Estratégico de ${meta.name}`,
         bullets: [
           overview,
-          `Como a banca cobra: ${fgvAngle}`,
-          `Estratégia Pareto 80/20: Comece dominando "${topicsList[0].title}" e "${topicsList[1].title}", que juntos concentram mais da metade das questões recorrentes.`,
+          `Adaptação por Banca: ${fgvAngle}`,
+          `Estratégia Pareto 80/20: Comece dominando "${topicsList[0].title}" e "${topicsList[1].title}", que concentram a maior incidência nos editais.`,
         ],
         highlightBox: {
-          title: "Integração Teoria + Prática FGV",
+          title: "Estudo Universal Multi-Banca + Validação Prática",
           content:
-            "Após ler este resumo e explorar os ramos do Mapa Mental, clique em qualquer subtópico para abrir imediatamente o caderno filtrado de questões reais da FGV.",
+            "Este material serve como base teórica para múltiplas bancas e carreiras. Use os seletores de Banca em Foco para ajustar a tática da sua examinadora e valide nas questões reais.",
           tone: "blue",
         },
       },
@@ -616,17 +759,22 @@ function buildStructuredPackage(meta: DisciplineMeta): DisciplineStudyPackage {
   };
 }
 
-const deepMap = new Map<string, DisciplineStudyPackage>(
+const deepMap = new Map<string, BaseDisciplineStudyPackage>(
   DEEP_DISCIPLINE_PACKAGES.map((pkg) => [pkg.discipline, pkg])
 );
 
 /**
- * Catálogo Completo das 61 Disciplinas Canônicas (100% cobertas desde o Dia 1)
+ * Catálogo Completo das 61 Disciplinas Canônicas (100% cobertas e multi-banca / multi-carreira)
  */
 export const ALL_STUDY_PACKAGES: DisciplineStudyPackage[] =
   CANONICAL_DISCIPLINES.map((meta) => {
     const deep = deepMap.get(meta.name);
-    if (deep) return deep;
+    if (deep) {
+      return {
+        ...deep,
+        ...inferMultiBancaAndCareers(deep.discipline, deep.cluster, deep.fgvAngle),
+      };
+    }
     return buildStructuredPackage(meta);
   });
 

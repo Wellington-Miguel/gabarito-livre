@@ -24,8 +24,10 @@ import {
   ALL_STUDY_PACKAGES,
   CLUSTER_META,
 } from "@/content/materiais";
+import { BANCA_PROFILES, CAREER_TRACKS } from "@/content/bancas/catalog";
 import { useMaterialsStudy } from "@/lib/hooks/use-materials-study";
 import { cn, formatNumber } from "@/lib/utils";
+import type { BancaSlug, CareerTrack } from "@/types/banca";
 import type { DisciplineCluster } from "@/types/materials";
 
 const FEATURED_REPOSITORIES = [
@@ -70,6 +72,8 @@ const FEATURED_REPOSITORIES = [
 export default function MateriaisHubPage() {
   const { progress, recordPdfExported } = useMaterialsStudy();
   const [cluster, setCluster] = useState<DisciplineCluster | "all">("all");
+  const [selectedBanca, setSelectedBanca] = useState<BancaSlug | "all">("all");
+  const [selectedCareer, setSelectedCareer] = useState<CareerTrack | "all">("all");
   const [onlyDeep, setOnlyDeep] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -81,6 +85,18 @@ export default function MateriaisHubPage() {
   const filtered = useMemo(() => {
     return ALL_STUDY_PACKAGES.filter((pkg) => {
       if (cluster !== "all" && pkg.cluster !== cluster) return false;
+      if (
+        selectedBanca !== "all" &&
+        !pkg.applicableBancas.includes(selectedBanca)
+      ) {
+        return false;
+      }
+      if (
+        selectedCareer !== "all" &&
+        !pkg.applicableCareers.includes(selectedCareer)
+      ) {
+        return false;
+      }
       if (onlyDeep && pkg.tier !== "lote_1_aprofundado") return false;
       if (query.trim()) {
         const q = query.toLowerCase();
@@ -96,7 +112,7 @@ export default function MateriaisHubPage() {
       }
       return true;
     });
-  }, [cluster, onlyDeep, query]);
+  }, [cluster, onlyDeep, query, selectedBanca, selectedCareer]);
 
   return (
     <div className="w-full overflow-hidden pb-20">
@@ -118,16 +134,16 @@ export default function MateriaisHubPage() {
               </h1>
 
               <p className="mt-4 text-sm sm:text-base text-[#94A3B8] leading-relaxed max-w-2xl">
-                Estude com{" "}
+                Acervo universal multi-banca e multi-carreira:{" "}
                 <strong className="text-white">
-                  Resumos 80/20, Mapas Mentais Interativos, Vade Mecum Grifado por
-                  Incidência, Apostilas PDF em A4 e Repositórios Públicos Oficiais
+                  Resumos 80/20, Mapas Mentais Interativos, Vade Mecum Grifado,
+                  Apostilas PDF em A4 e Repositórios Públicos Oficiais
                 </strong>{" "}
-                (STF, STJ, Planalto, ENAP, CERT.br, BVS/SUS) — tudo integrado ao{" "}
-                <Link href="/bancas/fgv" className="text-[#92DEFF] hover:underline">
-                  Banca em Foco
-                </Link>{" "}
-                e às 58.336 questões reais.
+                conectados às grades de{" "}
+                <Link href="/bancas" className="text-[#92DEFF] hover:underline">
+                  FGV, Cebraspe, FCC, Vunesp, Cesgranrio e demais bancas
+                </Link>
+                .
               </p>
             </div>
 
@@ -176,11 +192,11 @@ export default function MateriaisHubPage() {
                 Fontes Primárias Gratuitas & Domínio Público que Alimentam o Acervo
               </span>
               <Link
-                href="/bancas/fgv?tab=dossie"
+                href="/bancas"
                 className="inline-flex items-center gap-1 text-xs text-[#94A3B8] hover:text-white"
               >
                 <Target className="w-3.5 h-3.5 text-[#0086FF]" />
-                <span>Ver Bibliografia & Dossiê da Banca FGV</span>
+                <span>Explorar Todas as Bancas em Foco (8 Examinadoras)</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -251,6 +267,36 @@ export default function MateriaisHubPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={selectedBanca}
+              onChange={(e) =>
+                setSelectedBanca(e.target.value as BancaSlug | "all")
+              }
+              className="rounded-full bg-[#09182D] border border-white/[0.12] px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#0086FF]"
+            >
+              <option value="all">Todas as Bancas (8)</option>
+              {BANCA_PROFILES.map((b) => (
+                <option key={b.slug} value={b.slug}>
+                  Grade {b.shortName}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedCareer}
+              onChange={(e) =>
+                setSelectedCareer(e.target.value as CareerTrack | "all")
+              }
+              className="rounded-full bg-[#09182D] border border-white/[0.12] px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#0086FF]"
+            >
+              <option value="all">Todas as Carreiras</option>
+              {CAREER_TRACKS.filter((c) => c.id !== "geral").map((c) => (
+                <option key={c.id} value={c.id}>
+                  Carreira: {c.shortLabel}
+                </option>
+              ))}
+            </select>
+
             <button
               type="button"
               onClick={() => setOnlyDeep((v) => !v)}
@@ -352,6 +398,25 @@ export default function MateriaisHubPage() {
                     ))}
                   </div>
 
+                  {/* Bancas & Carreiras Vinculadas */}
+                  <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                    {pkg.applicableBancas.slice(0, 5).map((bSlug) => (
+                      <Link
+                        key={bSlug}
+                        href={`/bancas/${bSlug}`}
+                        className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.05] hover:bg-[#0086FF]/20 text-[#92DEFF] border border-white/[0.08] uppercase font-medium transition-colors"
+                        title={`Ver como a banca ${bSlug.toUpperCase()} cobra esta matéria`}
+                      >
+                        {bSlug}
+                      </Link>
+                    ))}
+                    {pkg.applicableBancas.length > 5 && (
+                      <span className="text-[10px] px-1.5 py-0.5 text-[#94A3B8]">
+                        +{pkg.applicableBancas.length - 5}
+                      </span>
+                    )}
+                  </div>
+
                   {/* Badges de Recursos Inclusos */}
                   <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-[#94A3B8]">
                     <span className="inline-flex items-center gap-1">
@@ -366,7 +431,7 @@ export default function MateriaisHubPage() {
                     <span>•</span>
                     <span className="inline-flex items-center gap-1">
                       <Bookmark className="w-3 h-3 text-[#10B981]" />
-                      {formatNumber(pkg.questionsCount)} q.
+                      {formatNumber(pkg.questionsCount)} q. no banco
                     </span>
                   </div>
                 </div>

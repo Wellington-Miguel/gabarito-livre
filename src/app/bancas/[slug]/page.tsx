@@ -9,11 +9,12 @@ import {
   BookOpen,
   Brain,
   CheckCircle2,
+  Compass,
   Download,
   GitBranch,
+  Layers,
   Library,
   Lightbulb,
-  Shield,
   Swords,
   Target,
   Upload,
@@ -29,37 +30,53 @@ import { PoliceRadarPanel } from "@/components/banca/PoliceRadarPanel";
 import { ConfusingPairsDuel } from "@/components/banca/ConfusingPairsDuel";
 import { PoliceSprintArena } from "@/components/banca/PoliceSprintArena";
 import { BancaDossierPanel } from "@/components/banca/BancaDossierPanel";
-import { BANCA_PROFILES } from "@/content/bancas/catalog";
 import {
-  FGV_ALL_FLASHCARDS,
-  FGV_CONFUSING_PAIRS_DUELS,
-  FGV_FLOWCHARTS,
-  FGV_TIPS,
-} from "@/content/bancas/fgv";
+  CAREER_TRACKS,
+  getBancaProfile,
+  getCareerMeta,
+} from "@/content/bancas/catalog";
+import { resolveBancaContent } from "@/content/bancas/multi-banca-content";
 import { useBancaStudy } from "@/lib/hooks/use-banca-study";
 import { isCardDue } from "@/lib/repositories/banca-study-repository";
-import { cn } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import { useStudy } from "@/providers/study-provider";
-import type { BancaSlug } from "@/types/banca";
+import type { BancaSlug, CareerTrack } from "@/types/banca";
 
 type HubTab =
+  | "dicas"
   | "radar"
   | "dossie"
-  | "sprint"
   | "flashcards"
   | "fluxogramas"
-  | "dicionario"
-  | "duelo";
+  | "duelo"
+  | "sprint";
 
-const TABS: { id: HubTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "radar", label: "Radar Policial 80/20", icon: Shield },
+const TABS: {
+  id: HubTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "dicas", label: "Dicas da Banca", icon: Lightbulb },
+  { id: "radar", label: "Matriz & Prioridades", icon: Layers },
   { id: "dossie", label: "Dossiê & Referências", icon: BookMarked },
-  { id: "sprint", label: "Sprint 15 min", icon: Zap },
   { id: "flashcards", label: "Flashcards SRS", icon: Brain },
   { id: "fluxogramas", label: "Fluxogramas", icon: GitBranch },
-  { id: "dicionario", label: "Dicionário FGVês", icon: Lightbulb },
   { id: "duelo", label: "Duelo A vs. B", icon: Swords },
+  { id: "sprint", label: "Sprint 15 min", icon: Zap },
 ];
+
+function normalizeTabParam(raw: string | null): HubTab {
+  if (!raw) return "dicas";
+  if (raw === "dicionario") return "dicas";
+  if (TABS.some((t) => t.id === raw)) return raw as HubTab;
+  return "dicas";
+}
+
+function normalizeCareerParam(raw: string | null): CareerTrack {
+  if (!raw) return "geral";
+  if (CAREER_TRACKS.some((c) => c.id === raw)) return raw as CareerTrack;
+  return "geral";
+}
 
 function BancaFocusDetailContent() {
   const params = useParams<{ slug: string }>();
@@ -67,8 +84,16 @@ function BancaFocusDetailContent() {
   const router = useRouter();
   const slug = (params?.slug ?? "fgv").toLowerCase() as BancaSlug;
 
-  const profile = BANCA_PROFILES.find((b) => b.slug === slug);
+  const profile = getBancaProfile(slug);
   const { answersList } = useStudy();
+
+  const [activeCareer, setActiveCareer] = useState<CareerTrack>(() =>
+    normalizeCareerParam(searchParams.get("carreira"))
+  );
+  const [activeTab, setActiveTab] = useState<HubTab>(() =>
+    normalizeTabParam(searchParams.get("tab"))
+  );
+
   const {
     progress,
     reviewCard,
@@ -80,12 +105,8 @@ function BancaFocusDetailContent() {
     registerDuelAttempt,
     exportBackup,
     importBackup,
-  } = useBancaStudy("fgv");
+  } = useBancaStudy(slug);
 
-  const initialTab = (searchParams.get("tab") as HubTab) || "radar";
-  const [activeTab, setActiveTab] = useState<HubTab>(
-    TABS.some((t) => t.id === initialTab) ? initialTab : "radar"
-  );
   const [flashcardDiscipline, setFlashcardDiscipline] = useState(
     searchParams.get("discipline") ?? ""
   );
@@ -95,43 +116,55 @@ function BancaFocusDetailContent() {
   const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    const qTab = searchParams.get("tab") as HubTab | null;
-    if (qTab && TABS.some((t) => t.id === qTab)) {
-      setActiveTab(qTab);
-    }
+    const qTab = searchParams.get("tab");
+    if (qTab) setActiveTab(normalizeTabParam(qTab));
+    const qCareer = searchParams.get("carreira");
+    if (qCareer) setActiveCareer(normalizeCareerParam(qCareer));
   }, [searchParams]);
+
+  const syncUrl = (nextTab: HubTab, nextCareer: CareerTrack) => {
+    const qp = new URLSearchParams();
+    qp.set("tab", nextTab);
+    if (nextCareer !== "geral") {
+      qp.set("carreira", nextCareer);
+    }
+    router.replace(`/bancas/${slug}?${qp.toString()}`, { scroll: false });
+  };
 
   const changeTab = (tab: HubTab) => {
     setActiveTab(tab);
-    router.replace(`/bancas/${slug}?tab=${tab}`, { scroll: false });
+    syncUrl(tab, activeCareer);
   };
 
+  const changeCareer = (career: CareerTrack) => {
+    setActiveCareer(career);
+    syncUrl(activeTab, career);
+  };
+
+  const bundle = useMemo(
+    () => resolveBancaContent(slug, activeCareer),
+    [activeCareer, slug]
+  );
+
   const dueCount = useMemo(() => {
-    return [...progress.customFlashcards, ...FGV_ALL_FLASHCARDS].filter((c) =>
+    return [...progress.customFlashcards, ...bundle.flashcards].filter((c) =>
       isCardDue(progress.srsMap[c.id])
     ).length;
-  }, [progress.customFlashcards, progress.srsMap]);
+  }, [bundle.flashcards, progress.customFlashcards, progress.srsMap]);
 
-  if (!profile || profile.status !== "active") {
+  if (!profile) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16">
         <GlassCard variant="elevated" className="p-8 text-center space-y-4">
           <Target className="w-10 h-10 text-[#0086FF] mx-auto" />
-          <h1 className="text-2xl font-bold text-white">
-            {profile ? `${profile.name} — Em Preparação` : "Banca não encontrada"}
-          </h1>
+          <h1 className="text-2xl font-bold text-white">Banca não encontrada</h1>
           <p className="text-sm text-[#94A3B8] max-w-md mx-auto">
-            Atualmente todos os nossos esforços e as 58.336 questões auditadas estão concentrados no QG Tático da FGV.
+            Selecione uma das 8 examinadoras configuradas na Central de Bancas.
           </p>
-          <div className="pt-2 flex justify-center gap-3">
+          <div className="pt-2 flex justify-center">
             <Link href="/bancas">
-              <PillButton variant="outline" size="md">
-                Voltar para Bancas
-              </PillButton>
-            </Link>
-            <Link href="/bancas/fgv">
               <PillButton variant="primary" size="md">
-                Abrir QG da FGV
+                Voltar para Todas as Bancas
               </PillButton>
             </Link>
           </div>
@@ -140,13 +173,19 @@ function BancaFocusDetailContent() {
     );
   }
 
+  const careerMeta = getCareerMeta(activeCareer);
+  const activeSummary =
+    activeCareer === "geral"
+      ? profile.generalSummary
+      : profile.careerSummaries[activeCareer] ?? profile.generalSummary;
+
   const handleDownloadBackup = () => {
     const json = exportBackup();
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `gabarito-livre-fgv-backup-${new Date()
+    a.download = `gabarito-livre-${slug}-backup-${new Date()
       .toISOString()
       .slice(0, 10)}.json`;
     a.click();
@@ -168,7 +207,7 @@ function BancaFocusDetailContent() {
 
   return (
     <div className="w-full pb-20">
-      {/* Cabeçalho do QG FGV */}
+      {/* Cabeçalho Institucional da Banca + Seletor Independente de Carreira */}
       <section className="bg-[#020202] border-b border-white/[0.08] pt-7 pb-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -177,7 +216,7 @@ function BancaFocusDetailContent() {
               className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-white transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Todas as Bancas</span>
+              <span>Todas as Bancas Examinadoras (8)</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -190,46 +229,61 @@ function BancaFocusDetailContent() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.1] text-xs text-[#94A3B8] hover:text-white cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 text-[#0086FF]" />
-                <span>Backup / Portabilidade</span>
+                <span>Backup SRS</span>
               </button>
 
-              <Link href="/materiais">
+              <Link href={`/materiais`}>
                 <PillButton variant="outline" size="sm">
                   <Library className="w-3.5 h-3.5 text-[#10B981]" />
-                  <span>Biblioteca de Materiais (61)</span>
+                  <span>Material de Apoio (61)</span>
                 </PillButton>
               </Link>
 
               <Link href="/questoes">
-                <PillButton variant="outline" size="sm">
-                  <BookOpen className="w-3.5 h-3.5 text-[#0086FF]" />
-                  <span>Ir para 58k Questões FGV</span>
+                <PillButton variant="primary" size="sm">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>
+                    {profile.stats.uniqueQuestions > 0
+                      ? `${formatNumber(profile.stats.uniqueQuestions)} Questões ${profile.shortName}`
+                      : "Banco de Questões"}
+                  </span>
                 </PillButton>
               </Link>
             </div>
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2">
+            <div className="space-y-2.5 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-0.5 rounded-full bg-[#0086FF]/20 text-[#92DEFF] border border-[#0086FF]/40 text-xs font-semibold">
-                  QG ESPECIALISTA FGV
+                  BANCA EM FOCO • {profile.shortName}
                 </span>
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 text-xs font-medium">
-                  <Shield className="w-3.5 h-3.5" />
-                  Trilha Carreira Policial
+                <span className="px-3 py-0.5 rounded-full bg-white/[0.05] text-[#94A3B8] border border-white/[0.1] text-xs">
+                  {profile.stats.typicalFormat}
+                </span>
+                <span className="px-3 py-0.5 rounded-full bg-white/[0.05] text-[#94A3B8] border border-white/[0.1] text-xs">
+                  {profile.stats.penaltyModel}
                 </span>
               </div>
+
               <h1 className="text-2xl sm:text-4xl font-bold text-white tracking-[-0.02em]">
-                Fundação Getulio Vargas — Preparação Aguçada
+                {profile.name}
               </h1>
-              <p className="text-xs sm:text-sm text-[#94A3B8] max-w-2xl">
-                Domine o Português próprio da FGV, as pegadinhas de Penal/Processo Penal baseadas no STJ/STF e acelere sua retenção com repetição espaçada.
+              <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                {profile.tagline}
               </p>
             </div>
 
-            {/* Mini KPIs do Aluno na Banca */}
+            {/* Mini KPIs do Aluno nesta Banca */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+              <div className="rounded-2xl bg-[#0F1B31] border border-white/[0.09] px-3.5 py-2.5">
+                <span className="text-[11px] text-[#94A3B8] block">
+                  Dicas no Recorte
+                </span>
+                <span className="text-base font-bold text-white tabular-nums">
+                  {bundle.tips.length} pílulas
+                </span>
+              </div>
               <div className="rounded-2xl bg-[#0F1B31] border border-white/[0.09] px-3.5 py-2.5">
                 <span className="text-[11px] text-[#94A3B8] block">
                   SRS Para Hoje
@@ -242,16 +296,8 @@ function BancaFocusDetailContent() {
                 <span className="text-[11px] text-[#94A3B8] block">
                   Fluxogramas
                 </span>
-                <span className="text-base font-bold text-white tabular-nums">
-                  {progress.completedFlowchartIds.length}/{FGV_FLOWCHARTS.length}
-                </span>
-              </div>
-              <div className="rounded-2xl bg-[#0F1B31] border border-white/[0.09] px-3.5 py-2.5">
-                <span className="text-[11px] text-[#94A3B8] block">
-                  Sprints 15m
-                </span>
                 <span className="text-base font-bold text-[#10B981] tabular-nums">
-                  {progress.sprintCompletedCount} feitos
+                  {progress.completedFlowchartIds.length}/{bundle.flowcharts.length}
                 </span>
               </div>
               <div className="rounded-2xl bg-[#0F1B31] border border-white/[0.09] px-3.5 py-2.5">
@@ -265,7 +311,55 @@ function BancaFocusDetailContent() {
             </div>
           </div>
 
-          {/* Barra de Abas das 6 Subfuncionalidades */}
+          {/* SELETOR DE ESCOPO: GERAL DA BANCA vs. OPÇÃO POR CARREIRA */}
+          <div className="rounded-2xl bg-[#09182D]/90 border border-white/[0.1] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#92DEFF]">
+                <Compass className="w-4 h-4 text-[#0086FF]" />
+                <span>
+                  Escopo na {profile.shortName}: escolha entre Dicas Gerais da Banca ou direcionamento por Carreira
+                </span>
+              </span>
+              <span className="text-[11px] text-[#94A3B8]">
+                Ativo agora: <strong className="text-white">{careerMeta.label}</strong>
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {profile.supportedCareers.map((cId) => {
+                const cm = getCareerMeta(cId);
+                const selected = activeCareer === cId;
+                return (
+                  <button
+                    key={cId}
+                    type="button"
+                    onClick={() => changeCareer(cId)}
+                    className={cn(
+                      "px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer",
+                      selected
+                        ? "bg-[#0086FF] text-white border-[#0086FF] shadow-[0_4px_14px_rgba(0,134,255,0.3)]"
+                        : "bg-white/[0.04] text-[#94A3B8] border-white/[0.1] hover:text-white"
+                    )}
+                  >
+                    {cId === "geral"
+                      ? `Geral da ${profile.shortName}`
+                      : cm.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-xs text-white/85 leading-relaxed bg-[#0F1B31]/80 rounded-xl px-3.5 py-2.5 border border-white/[0.07]">
+              <strong className="text-[#92DEFF]">
+                {activeCareer === "geral"
+                  ? `DNA Geral da ${profile.shortName}: `
+                  : `Como a ${profile.shortName} cobra ${careerMeta.shortLabel}: `}
+              </strong>
+              {activeSummary}
+            </p>
+          </div>
+
+          {/* Barra de Abas das Funcionalidades */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -308,10 +402,23 @@ function BancaFocusDetailContent() {
         </div>
       </section>
 
-      {/* Conteúdo Ativo da Subfuncionalidade */}
+      {/* Conteúdo Ativo */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        {activeTab === "dicas" && (
+          <TipsDictionaryPanel
+            bancaShortName={profile.shortName}
+            activeCareer={activeCareer}
+            tips={bundle.tips}
+            masteredTipIds={progress.masteredTipIds}
+            onToggleMastered={toggleTipDone}
+          />
+        )}
+
         {activeTab === "radar" && (
           <PoliceRadarPanel
+            bancaProfile={profile}
+            career={activeCareer}
+            disciplines={bundle.disciplines}
             answersList={answersList}
             onJumpToFlashcards={(disc) => {
               setFlashcardDiscipline(disc);
@@ -326,21 +433,11 @@ function BancaFocusDetailContent() {
 
         {activeTab === "dossie" && <BancaDossierPanel banca={slug} />}
 
-        {activeTab === "sprint" && (
-          <PoliceSprintArena
-            initialDiscipline={sprintDiscipline}
-            tips={FGV_TIPS}
-            flashcards={[...progress.customFlashcards, ...FGV_ALL_FLASHCARDS]}
-            srsMap={progress.srsMap}
-            sprintCompletedCount={progress.sprintCompletedCount}
-            onReviewCard={reviewCard}
-            onFinishSprint={completeSprint}
-          />
-        )}
-
         {activeTab === "flashcards" && (
           <FlashcardsArena
-            officialCards={FGV_ALL_FLASHCARDS}
+            bancaShortName={profile.shortName}
+            availableDisciplines={bundle.disciplines}
+            officialCards={bundle.flashcards}
             customCards={progress.customFlashcards}
             srsMap={progress.srsMap}
             selectedDiscipline={flashcardDiscipline}
@@ -353,27 +450,33 @@ function BancaFocusDetailContent() {
 
         {activeTab === "fluxogramas" && (
           <FlowchartExplorer
-            flowcharts={FGV_FLOWCHARTS}
+            flowcharts={bundle.flowcharts}
             completedIds={progress.completedFlowchartIds}
             onToggleCompleted={toggleFlowchartDone}
           />
         )}
 
-        {activeTab === "dicionario" && (
-          <TipsDictionaryPanel
-            tips={FGV_TIPS}
-            masteredTipIds={progress.masteredTipIds}
-            onToggleMastered={toggleTipDone}
-          />
-        )}
-
         {activeTab === "duelo" && (
           <ConfusingPairsDuel
-            items={FGV_CONFUSING_PAIRS_DUELS}
+            items={bundle.duels}
             bestStreak={progress.duelBestStreak}
             totalCorrect={progress.duelTotalCorrect}
             totalPlayed={progress.duelTotalPlayed}
             onAttempt={registerDuelAttempt}
+          />
+        )}
+
+        {activeTab === "sprint" && (
+          <PoliceSprintArena
+            bancaShortName={profile.shortName}
+            availableDisciplines={bundle.disciplines}
+            initialDiscipline={sprintDiscipline}
+            tips={bundle.tips}
+            flashcards={[...progress.customFlashcards, ...bundle.flashcards]}
+            srsMap={progress.srsMap}
+            sprintCompletedCount={progress.sprintCompletedCount}
+            onReviewCard={reviewCard}
+            onFinishSprint={completeSprint}
           />
         )}
       </div>
@@ -384,7 +487,7 @@ function BancaFocusDetailContent() {
           <div className="w-full max-w-lg rounded-3xl bg-[#0F1B31] border border-white/[0.14] p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold text-white">
-                Portabilidade & Backup Gratuito (JSON)
+                Portabilidade & Backup ({profile.shortName})
               </h3>
               <button
                 type="button"
@@ -396,7 +499,7 @@ function BancaFocusDetailContent() {
             </div>
 
             <p className="text-xs text-[#94A3B8] leading-relaxed">
-              Seu progresso SRS, sprints e flashcards pessoais já ficam salvos automaticamente neste navegador (e sincronizam na nuvem ao entrar na conta). Você também pode baixar uma cópia JSON a qualquer momento.
+              Seu progresso SRS, sprints e flashcards pessoais desta banca ficam salvos automaticamente neste navegador (e sincronizam na nuvem ao entrar na conta).
             </p>
 
             <PillButton
@@ -421,7 +524,7 @@ function BancaFocusDetailContent() {
                 rows={4}
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
-                placeholder='Cole aqui o conteúdo do arquivo JSON exportado...'
+                placeholder="Cole aqui o conteúdo do arquivo JSON exportado..."
                 className="w-full rounded-2xl bg-[#09182D] border border-white/[0.12] p-3 text-xs font-mono text-white focus:outline-none focus:border-[#0086FF]"
               />
               <div className="flex justify-end">
@@ -450,7 +553,7 @@ export default function BancaFocusDetailPage() {
     <Suspense
       fallback={
         <div className="max-w-7xl mx-auto px-4 py-16 text-center text-sm text-[#94A3B8]">
-          Carregando QG Banca em foco...
+          Carregando Central da Banca...
         </div>
       }
     >

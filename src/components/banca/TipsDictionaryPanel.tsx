@@ -13,49 +13,53 @@ import {
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
+import { CAREER_TRACKS } from "@/content/bancas/catalog";
 import { cn, getMaterialHref } from "@/lib/utils";
-import type { BancaTip, TipCategory } from "@/types/banca";
+import type { BancaTip, CareerTrack } from "@/types/banca";
 
 interface TipsDictionaryPanelProps {
+  bancaShortName: string;
+  activeCareer: CareerTrack;
   tips: BancaTip[];
   masteredTipIds: string[];
   onToggleMastered: (tipId: string) => Promise<unknown>;
 }
 
-const CATEGORY_META: Record<
-  TipCategory | "all",
-  { label: string; badge: string }
-> = {
-  all: { label: "Todas", badge: "" },
-  dicionario_fgves: {
-    label: "Dicionário FGVês",
-    badge: "bg-[#0086FF]/15 text-[#92DEFF] border-[#0086FF]/35",
-  },
-  armadilha_policial: {
-    label: "Armadilhas Policiais",
-    badge: "bg-rose-500/15 text-rose-300 border-rose-400/35",
-  },
-  desempate_alternativas: {
-    label: "Desempate (Ficar entre 2)",
-    badge: "bg-amber-500/15 text-amber-300 border-amber-400/35",
-  },
-  checklist_prova: {
-    label: "Estratégia de Prova",
-    badge: "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/35",
-  },
-};
+type FilterMode = "all" | "geral_banca" | "carreira" | "desempate";
 
 export function TipsDictionaryPanel({
+  bancaShortName,
+  activeCareer,
   tips,
   masteredTipIds,
   onToggleMastered,
 }: TipsDictionaryPanelProps) {
-  const [category, setCategory] = useState<TipCategory | "all">("all");
+  const [mode, setMode] = useState<FilterMode>("all");
   const [query, setQuery] = useState("");
+
+  const isGeneralTip = (t: BancaTip) =>
+    t.category === "estilo_geral_banca" ||
+    t.category === "dicionario_fgves" ||
+    (t.careerTags.includes("geral") &&
+      t.category !== "armadilha_policial" &&
+      t.category !== "dica_carreira");
+
+  const isCareerSpecificTip = (t: BancaTip) =>
+    t.category === "dica_carreira" ||
+    t.category === "armadilha_policial" ||
+    !t.careerTags.includes("geral");
 
   const filtered = useMemo(() => {
     return tips.filter((t) => {
-      if (category !== "all" && t.category !== category) return false;
+      if (mode === "geral_banca" && !isGeneralTip(t)) return false;
+      if (mode === "carreira" && !isCareerSpecificTip(t)) return false;
+      if (
+        mode === "desempate" &&
+        t.category !== "desempate_alternativas" &&
+        t.category !== "checklist_prova"
+      ) {
+        return false;
+      }
       if (query.trim()) {
         const q = query.toLowerCase();
         const hay = `${t.title} ${t.discipline} ${t.triggerPhrase ?? ""} ${t.decodedMeaning} ${t.goldenRule}`.toLowerCase();
@@ -63,34 +67,63 @@ export function TipsDictionaryPanel({
       }
       return true;
     });
-  }, [category, query, tips]);
+  }, [mode, query, tips]);
+
+  const getBadgeInfo = (tip: BancaTip) => {
+    if (tip.category === "desempate_alternativas" || tip.category === "checklist_prova") {
+      return {
+        label: "Estratégia & Desempate",
+        cls: "bg-amber-500/15 text-amber-300 border-amber-400/35",
+      };
+    }
+    if (isCareerSpecificTip(tip)) {
+      const specificTags = tip.careerTags.filter((c) => c !== "geral");
+      const labels = specificTags
+        .map((c) => CAREER_TRACKS.find((ct) => ct.id === c)?.shortLabel ?? c)
+        .join(" • ");
+      return {
+        label: `Foco Carreira: ${labels || "Específica"}`,
+        cls: "bg-rose-500/15 text-rose-300 border-rose-400/35",
+      };
+    }
+    return {
+      label: `Dica Geral • ${bancaShortName}`,
+      cls: "bg-[#0086FF]/15 text-[#92DEFF] border-[#0086FF]/35",
+    };
+  };
+
+  const careerLabel =
+    CAREER_TRACKS.find((c) => c.id === activeCareer)?.shortLabel ?? "Carreira";
 
   return (
     <div className="space-y-6">
-      {/* Filtros de Categoria + Busca */}
+      {/* Filtros: Geral da Banca vs. Específicas da Carreira */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              "all",
-              "dicionario_fgves",
-              "armadilha_policial",
-              "desempate_alternativas",
-              "checklist_prova",
-            ] as const
-          ).map((cat) => (
+          {[
+            { id: "all" as const, label: `Todas (${tips.length})` },
+            { id: "geral_banca" as const, label: `Dicas Gerais da ${bancaShortName}` },
+            {
+              id: "carreira" as const,
+              label:
+                activeCareer === "geral"
+                  ? "Dicas por Carreira"
+                  : `Foco: ${careerLabel}`,
+            },
+            { id: "desempate" as const, label: "Desempate & Prova" },
+          ].map((btn) => (
             <button
-              key={cat}
+              key={btn.id}
               type="button"
-              onClick={() => setCategory(cat)}
+              onClick={() => setMode(btn.id)}
               className={cn(
                 "px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer",
-                category === cat
+                mode === btn.id
                   ? "bg-white text-[#020202] border-white"
                   : "bg-white/[0.04] text-[#94A3B8] border-white/[0.09] hover:text-white"
               )}
             >
-              {CATEGORY_META[cat].label}
+              {btn.label}
             </button>
           ))}
         </div>
@@ -101,7 +134,7 @@ export function TipsDictionaryPanel({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar comando ou tema..."
+            placeholder="Buscar comando, matéria ou tema..."
             className="w-full rounded-full bg-[#09182D] border border-white/[0.12] pl-9 pr-4 py-2 text-xs text-white focus:outline-none focus:border-[#0086FF]"
           />
         </div>
@@ -111,6 +144,8 @@ export function TipsDictionaryPanel({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {filtered.map((tip) => {
           const mastered = masteredTipIds.includes(tip.id);
+          const badge = getBadgeInfo(tip);
+
           return (
             <GlassCard
               key={tip.id}
@@ -123,10 +158,10 @@ export function TipsDictionaryPanel({
                     <span
                       className={cn(
                         "px-2.5 py-0.5 rounded-full text-[11px] font-medium border",
-                        CATEGORY_META[tip.category].badge
+                        badge.cls
                       )}
                     >
-                      {CATEGORY_META[tip.category].label}
+                      {badge.label}
                     </span>
                     <span className="text-xs text-[#94A3B8]">
                       {tip.discipline}
@@ -185,7 +220,7 @@ export function TipsDictionaryPanel({
                   className="inline-flex items-center gap-1.5 text-xs text-[#10B981] hover:text-white transition-colors"
                 >
                   <Library className="w-3.5 h-3.5" />
-                  <span>Estudar Base Teórica & Mapa</span>
+                  <span>Estudar Material & Mapa</span>
                 </Link>
 
                 {tip.practiceKeyword && (
@@ -196,7 +231,7 @@ export function TipsDictionaryPanel({
                   >
                     <PillButton variant="outline" size="sm">
                       <BookMarked className="w-3.5 h-3.5 text-[#0086FF]" />
-                      <span>Ver Questões FGV disso</span>
+                      <span>Praticar Questões</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </PillButton>
                   </Link>
@@ -208,9 +243,12 @@ export function TipsDictionaryPanel({
       </div>
 
       {filtered.length === 0 && (
-        <GlassCard variant="glass" className="p-8 text-center text-sm text-[#94A3B8]">
+        <GlassCard
+          variant="glass"
+          className="p-8 text-center text-sm text-[#94A3B8]"
+        >
           <ShieldAlert className="w-6 h-6 text-[#0086FF] mx-auto mb-2" />
-          Nenhuma dica encontrada para essa busca.
+          Nenhuma dica encontrada para esse filtro. Alterne para &ldquo;Todas&rdquo; para ver o conjunto completo da banca.
         </GlassCard>
       )}
     </div>
