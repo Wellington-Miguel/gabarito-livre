@@ -18,10 +18,6 @@ interface SegmentedPillProps<T extends string = string> {
   className?: string;
 }
 
-/**
- * Componente de Assinatura Noma / Gabarito Livre:
- * Pílula ativa branca pura (#FFFFFF) com texto #020202 sobre trilho de vidro escuro (#09182D).
- */
 export function SegmentedPill<T extends string = string>({
   options,
   value,
@@ -34,7 +30,7 @@ export function SegmentedPill<T extends string = string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex items-center p-1 rounded-full bg-[#09182D]/90 border border-white/[0.11] backdrop-blur-md",
+        "inline-flex items-center p-1 rounded bg-light-surface-container-low border border-light-outline-variant gap-1",
         fullWidth && "flex w-full",
         className
       )}
@@ -49,22 +45,24 @@ export function SegmentedPill<T extends string = string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "rounded-full transition-all duration-200 font-medium cursor-pointer select-none flex items-center justify-center gap-1.5 whitespace-nowrap",
+              "rounded-sm transition-all duration-state-change font-label cursor-pointer select-none flex items-center justify-center gap-1.5 whitespace-nowrap",
               fullWidth && "flex-1",
-              size === "sm" ? "px-3 py-1 text-xs" : "px-4 py-2 text-sm",
+              size === "sm"
+                ? "px-2.5 py-1 text-label-sm"
+                : "px-3.5 py-2 text-label-lg",
               active
-                ? "bg-[#FFFFFF] text-[#020202] shadow-[0_4px_14px_rgba(255,255,255,0.2)]"
-                : "text-[#94A3B8] hover:text-white bg-transparent"
+                ? "bg-light-surface-container-lowest text-light-primary border border-light-outline-variant shadow-2xs"
+                : "text-light-on-surface-variant hover:text-light-on-surface border border-transparent bg-transparent"
             )}
           >
             <span>{opt.label}</span>
             {opt.badge !== undefined && (
               <span
                 className={cn(
-                  "text-[10px] px-1.5 py-0.5 rounded-full font-semibold",
+                  "text-[11px] px-1.5 py-0.5 rounded font-mono tabular-nums",
                   active
-                    ? "bg-[#020202]/10 text-[#020202]"
-                    : "bg-white/10 text-[#94A3B8]"
+                    ? "bg-light-surface-container text-light-primary"
+                    : "bg-light-surface-container text-light-on-surface-variant"
                 )}
               >
                 {opt.badge}

@@ -14,14 +14,15 @@ export function ReadingComfortToggle({ className }: { className?: string }) {
       onClick={toggleReadingComfort}
       title="Suaviza o contraste e amplia o entrelinhamento para sessões longas de estudo"
       className={cn(
-        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition-all cursor-pointer border select-none",
+        "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded font-label text-label-sm transition-colors duration-state-change cursor-pointer border select-none",
         readingComfort
-          ? "bg-[#0086FF]/20 text-[#92DEFF] border-[#0086FF]/45"
-          : "bg-white/[0.04] text-[#94A3B8] hover:text-white border-white/[0.10]"
+          ? "bg-light-surface-container text-light-primary border-light-primary"
+          : "bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface hover:border-light-primary border-light-outline-variant",
+        className
       )}
     >
       <Eye className="w-3.5 h-3.5" />
-      <span className="hidden sm:inline">Conforto de Leitura</span>
+      <span className="hidden sm:inline">Conforto de leitura</span>
       <span className="sm:hidden">Leitura</span>
     </button>
   );

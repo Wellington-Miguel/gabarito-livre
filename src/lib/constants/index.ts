@@ -139,3 +139,17 @@ export const STUDENT_STATUS_OPTIONS = [
   { value: "correct", label: "Que acertei" },
   { value: "wrong", label: "Que errei" },
 ] as const;
+
+export const ACTIVE_SIMULADO_KEY = "gabarito_livre_active_simulado";
+
+export interface ActiveSimuladoSnapshot {
+  examId: string;
+  cargoTitle: string;
+  concursoTitle: string;
+  year: number;
+  answeredCount: number;
+  totalQuestions: number;
+  elapsedSeconds: number;
+  selections: Record<number, string>;
+  updatedAt: string;
+}

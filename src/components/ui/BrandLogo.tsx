@@ -5,23 +5,30 @@ interface BrandLogoProps {
   className?: string;
   size?: "sm" | "md" | "lg";
   showSubtitle?: boolean;
+  theme?: "light" | "dark";
 }
 
 /**
- * Estrela de 8 pontas oficial (#0086FF) presente em 02_typography_sf_pro.png e 03_colors_palette.jpg
+ * Ícone de estrela oficial da marca GabaritoLivre
  */
-export function BrandStar({ className }: { className?: string }) {
+export function BrandStar({
+  className,
+  fill = "currentColor",
+}: {
+  className?: string;
+  fill?: string;
+}) {
   return (
     <svg
-      viewBox="0 0 36 36"
+      viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn("shrink-0", className)}
+      className={cn("shrink-0 text-light-primary", className)}
       aria-hidden="true"
     >
       <path
-        d="M18 1L21.6 10.6L30.8 6.2L26.4 15.4L36 19L26.4 22.6L30.8 31.8L21.6 27.4L18 35L14.4 27.4L5.2 31.8L9.6 22.6L0 19L9.6 15.4L5.2 6.2L14.4 10.6L18 1Z"
-        fill="#0086FF"
+        d="M12 1L14.6 7.4L21.5 6.2L17.4 11.8L22.5 16.5L15.6 17.1L15 23L10.8 18.2L4.5 20.5L6.8 14.1L1.5 10.5L7.9 8.6L6.8 2L12 1Z"
+        fill={fill}
       />
     </svg>
   );
@@ -31,33 +38,56 @@ export function BrandLogo({
   className,
   size = "md",
   showSubtitle = false,
+  theme = "light",
 }: BrandLogoProps) {
   const starSize =
-    size === "sm" ? "w-5 h-5" : size === "lg" ? "w-8 h-8" : "w-6 h-6";
+    size === "sm"
+      ? "w-5 h-5"
+      : size === "lg"
+      ? "w-7 h-7"
+      : "w-5 h-5 md:w-[22px] md:h-[22px]";
   const textSize =
     size === "sm"
-      ? "text-base"
+      ? "text-title-md"
       : size === "lg"
-      ? "text-2xl"
-      : "text-[1.15rem]";
+      ? "text-headline-md"
+      : "text-title-md md:text-title-lg";
+
+  const isDark = theme === "dark";
 
   return (
-    <div className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <div className="relative flex items-center justify-center">
-        <div className="absolute inset-0 rounded-full bg-[#0086FF]/35 blur-md" />
-        <BrandStar className={cn("relative", starSize)} />
-      </div>
+    <div className={cn("inline-flex items-center gap-2 select-none", className)}>
+      <BrandStar
+        className={starSize}
+        fill={isDark ? "#38BDF8" : "currentColor"}
+      />
       <div className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-semibold tracking-[-0.03em] text-white",
+            "font-headline tracking-tight",
+            isDark ? "text-dark-on-surface" : "text-light-on-surface",
             textSize
           )}
         >
-          Gabarito<span className="font-light text-[#92DEFF]">Livre</span>
+          Gabarito
+          <span
+            className={cn(
+              "font-normal",
+              isDark ? "text-dark-secondary" : "text-light-primary"
+            )}
+          >
+            Livre
+          </span>
         </span>
         {showSubtitle && (
-          <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#94A3B8] mt-1">
+          <span
+            className={cn(
+              "text-[10px] font-medium uppercase tracking-[0.14em] mt-1",
+              isDark
+                ? "text-dark-on-surface-variant"
+                : "text-light-on-surface-variant"
+            )}
+          >
             Open Source Concursos
           </span>
         )}

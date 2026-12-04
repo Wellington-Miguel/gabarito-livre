@@ -206,9 +206,9 @@ function BancaFocusDetailContent() {
   };
 
   return (
-    <div className="w-full pb-20">
+    <div className="w-full flex-1 bg-dark-surface text-dark-on-surface pb-20">
       {/* Cabeçalho Institucional da Banca + Seletor Independente de Carreira */}
-      <section className="bg-[#020202] border-b border-white/[0.08] pt-7 pb-6">
+      <section className="hero-grid-bg border-b border-white/[0.08] pt-7 pb-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link

@@ -20,29 +20,30 @@ export function ExamTimer({
   onReset,
 }: ExamTimerProps) {
   return (
-    <div className="inline-flex items-center gap-2 rounded-full bg-[#09182D]/95 border border-white/[0.12] px-3.5 py-1.5 backdrop-blur-md">
+    <div className="inline-flex items-center gap-2 rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5">
       <span
         className={cn(
           "w-2 h-2 rounded-full",
           finished
-            ? "bg-[#94A3B8]"
+            ? "bg-light-outline"
             : running
-            ? "bg-[#10B981] animate-pulse"
-            : "bg-amber-400"
+            ? "bg-success animate-pulse"
+            : "bg-warning"
         )}
       />
-      <Timer className="w-4 h-4 text-[#0086FF]" />
-      <span className="font-mono text-sm font-semibold text-white tabular-nums">
+      <Timer className="w-4 h-4 text-light-primary" />
+      <span className="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums">
         {formatDuration(seconds)}
       </span>
 
       {!finished && (
-        <div className="flex items-center gap-1 pl-1 border-l border-white/[0.1]">
+        <div className="flex items-center gap-1 pl-1.5 border-l border-light-outline-variant">
           <button
             type="button"
             onClick={onToggle}
-            className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-[#94A3B8] hover:text-white cursor-pointer"
+            className="w-6 h-6 rounded-sm hover:bg-light-surface-container flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface cursor-pointer transition-colors"
             title={running ? "Pausar cronômetro" : "Retomar cronômetro"}
+            aria-label={running ? "Pausar cronômetro" : "Retomar cronômetro"}
           >
             {running ? (
               <Pause className="w-3.5 h-3.5" />
@@ -53,8 +54,9 @@ export function ExamTimer({
           <button
             type="button"
             onClick={onReset}
-            className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-[#94A3B8] hover:text-white cursor-pointer"
+            className="w-6 h-6 rounded-sm hover:bg-light-surface-container flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface cursor-pointer transition-colors"
             title="Zerar cronômetro"
+            aria-label="Zerar cronômetro"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>

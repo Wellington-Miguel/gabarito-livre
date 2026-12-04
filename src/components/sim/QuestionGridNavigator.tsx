@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { GlassCard } from "@/components/ui/GlassCard";
 import { cn } from "@/lib/utils";
 import type { ExamQuestionWithDetails } from "@/types/database";
 
@@ -21,25 +20,24 @@ export function QuestionGridNavigator({
   onSelectQuestion,
 }: QuestionGridNavigatorProps) {
   const answeredCount = Object.keys(selections).length;
+  const pct = Math.round((answeredCount / Math.max(1, items.length)) * 100);
 
   return (
-    <GlassCard variant="glass" className="p-4 sm:p-5">
+    <div className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-5">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-white">Cartão-Resposta</h3>
-        <span className="text-xs text-[#92DEFF] font-medium">
+        <h3 className="font-title text-title-md text-light-on-surface">
+          Cartão-Resposta
+        </h3>
+        <span className="font-mono text-mono-md text-light-primary tabular-nums">
           {answeredCount}/{items.length} marcadas
         </span>
       </div>
 
-      {/* Barra de Progresso */}
-      <div className="h-1.5 w-full rounded-full bg-[#09182D] overflow-hidden mb-4">
+      {/* Progress Bar */}
+      <div className="h-2 w-full rounded-full bg-light-surface-container overflow-hidden mb-4">
         <div
-          className="h-full rounded-full bg-[#0086FF] transition-all duration-300"
-          style={{
-            width: `${Math.round(
-              (answeredCount / Math.max(1, items.length)) * 100
-            )}%`,
-          }}
+          className="h-full rounded-full bg-light-primary transition-all duration-300"
+          style={{ width: `${pct}%` }}
         />
       </div>
 
@@ -50,31 +48,31 @@ export function QuestionGridNavigator({
           const isCurrent = activeNumber === qNum;
           const official = (item.answer ?? "").trim().toUpperCase();
           const isCorrect =
-            item.annulled ||
-            (chosen && chosen.toUpperCase() === official);
+            item.annulled || (chosen && chosen.toUpperCase() === official);
 
           let cellClass =
-            "bg-[#09182D] text-[#94A3B8] border-white/[0.08] hover:border-[#0086FF]/50 hover:text-white";
+            "bg-light-surface-container-low text-light-on-surface-variant border-light-outline-variant hover:border-light-primary hover:text-light-on-surface";
 
           if (finished) {
             if (item.annulled) {
               cellClass =
-                "bg-amber-500/20 text-amber-300 border-amber-400/40 font-semibold";
+                "bg-on-warning-container text-on-warning border-warning font-semibold";
             } else if (!chosen) {
-              cellClass = "bg-[#09182D]/60 text-[#94A3B8]/60 border-white/[0.06]";
+              cellClass =
+                "bg-light-surface-container-low/60 text-light-outline border-light-outline-variant";
             } else if (isCorrect) {
               cellClass =
-                "bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50 font-semibold";
+                "bg-on-success-container text-on-success border-success font-semibold";
             } else {
               cellClass =
-                "bg-[#EF4444]/20 text-[#EF4444] border-[#EF4444]/50 font-semibold";
+                "bg-light-error-container text-light-on-error-container border-light-error font-semibold";
             }
           } else if (isCurrent) {
             cellClass =
-              "bg-[#FFFFFF] text-[#020202] border-white font-bold shadow-[0_4px_12px_rgba(255,255,255,0.2)]";
+              "bg-light-primary text-light-on-primary border-light-primary font-bold shadow-xs";
           } else if (chosen) {
             cellClass =
-              "bg-[#0086FF]/22 text-[#92DEFF] border-[#0086FF]/55 font-semibold";
+              "bg-[#EFF4FF] dark:bg-dark-secondary-container/40 text-light-primary border-light-primary/60 font-semibold";
           }
 
           return (
@@ -83,15 +81,15 @@ export function QuestionGridNavigator({
               type="button"
               onClick={() => onSelectQuestion(qNum)}
               className={cn(
-                "h-9 rounded-xl border text-xs flex flex-col items-center justify-center transition-all cursor-pointer tabular-nums",
+                "h-9 rounded-sm border font-mono text-xs flex flex-col items-center justify-center transition-colors duration-state-change cursor-pointer tabular-nums",
                 cellClass,
-                isCurrent && finished && "ring-2 ring-white"
+                isCurrent && finished && "ring-2 ring-light-primary"
               )}
               title={`Questão ${qNum}${chosen ? ` (${chosen})` : ""}`}
             >
               <span className="leading-none">{qNum}</span>
               {chosen && (
-                <span className="text-[9px] opacity-85 leading-none mt-0.5">
+                <span className="text-[9px] opacity-90 leading-none mt-0.5">
                   {chosen}
                 </span>
               )}
@@ -99,6 +97,6 @@ export function QuestionGridNavigator({
           );
         })}
       </div>
-    </GlassCard>
+    </div>
   );
 }

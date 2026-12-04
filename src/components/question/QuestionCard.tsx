@@ -4,16 +4,16 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  Brain,
+  Bookmark,
+  BookmarkCheck,
   CheckCircle2,
   ExternalLink,
   Library,
-  Scissors,
-  XCircle,
   RotateCcw,
+  Scissors,
+  ShieldCheck,
+  XCircle,
 } from "lucide-react";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { PillButton } from "@/components/ui/PillButton";
 import { BaseTextAccordion } from "./BaseTextAccordion";
 import { QuestionImageFrame } from "./QuestionImageFrame";
 import { ReadingComfortToggle } from "./ReadingComfortToggle";
@@ -73,16 +73,17 @@ export function QuestionCard({
     }
   }, [simSelectedOption]);
 
-  // Ordena alternativas (A..E ou C/E) ignorando valores nulos (ex: multiple_choice_4 onde E é null)
   const sortedAlternatives = useMemo(() => {
     const entries = Object.entries(question.alternatives ?? {}).filter(
-      ([, text]) => text !== null && text !== undefined && String(text).trim() !== ""
+      ([, text]) =>
+        text !== null && text !== undefined && String(text).trim() !== ""
     ) as [string, string][];
 
     if (question.question_type === "certo_errado") {
       const order = ["C", "E"];
       return entries.sort(
-        ([a], [b]) => order.indexOf(a.toUpperCase()) - order.indexOf(b.toUpperCase())
+        ([a], [b]) =>
+          order.indexOf(a.toUpperCase()) - order.indexOf(b.toUpperCase())
       );
     }
     return entries.sort(([a], [b]) => a.localeCompare(b));
@@ -163,8 +164,9 @@ export function QuestionCard({
   const handleSaveErrorFlashcard = async () => {
     if (savedAsFlashcard) return;
     const officialText =
-      sortedAlternatives.find(([l]) => l.toUpperCase() === officialAnswer)?.[1] ??
-      officialAnswer;
+      sortedAlternatives.find(
+        ([l]) => l.toUpperCase() === officialAnswer
+      )?.[1] ?? officialAnswer;
     const shortStatement =
       question.statement.length > 340
         ? `${question.statement.slice(0, 340).trim()}...`
@@ -191,47 +193,57 @@ export function QuestionCard({
   };
 
   return (
-    <GlassCard
-      variant="glass"
+    <article
       className={cn(
-        "p-5 sm:p-7 transition-colors",
+        "anim-up bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 sm:p-8 flex flex-col gap-5 transition-colors",
         readingComfort && "reading-comfort-surface"
       )}
     >
-      {/* Cabeçalho de Metadados + Conforto de Leitura */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/[0.09]">
+      {/* Header: Question Hash / Number + Provenance + Quick Actions */}
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-light-outline-variant">
         <div className="flex flex-wrap items-center gap-2">
           {displayNumber !== undefined && (
-            <span className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#FFFFFF] text-[#020202] text-xs font-bold">
+            <span className="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-md text-light-primary font-semibold tabular-nums">
               Q.{String(displayNumber).padStart(2, "0")}
             </span>
           )}
-          <span className="px-2.5 py-1 rounded-full bg-[#0086FF]/15 text-[#92DEFF] border border-[#0086FF]/30 text-xs font-medium">
+          <span className="px-2.5 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface-variant">
+            #{question.question_hash.slice(0, 6).toUpperCase()}
+          </span>
+
+          <span className="font-label text-label-sm text-light-on-surface-variant">
             {question.banca}
+          </span>
+          <span className="text-light-outline-variant" aria-hidden="true">
+            •
           </span>
           <Link
             href={getMaterialHref(question.discipline)}
             title={`Abrir Material de Apoio de ${question.discipline}`}
-            className="px-3 py-1 rounded-full bg-white/[0.06] hover:bg-[#0086FF]/20 text-white hover:text-[#92DEFF] text-xs font-medium transition-colors"
+            className="font-label text-label-sm text-light-primary hover:underline"
           >
             {question.discipline}
           </Link>
-          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/[0.03] text-[#94A3B8] text-xs border border-white/[0.07]">
+
+          <span className="hidden md:inline text-light-outline-variant">•</span>
+          <span className="hidden md:inline font-label text-label-sm text-light-on-surface-variant">
             {question.module}
           </span>
+
           {question.annulled && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-on-warning-container text-on-warning border border-warning/40 font-label text-label-sm">
               <AlertTriangle className="w-3.5 h-3.5" />
-              Anulada Oficialmente
+              Anulada oficialmente
             </span>
           )}
+
           {savedAnswer && !isRevealed && !deferredFeedback && (
             <span
               className={cn(
-                "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border",
+                "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm border tabular-nums",
                 savedAnswer.is_correct
-                  ? "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30"
-                  : "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30"
+                  ? "bg-on-success-container text-on-success border-success/40"
+                  : "bg-light-error-container text-light-on-error-container border-light-error/40"
               )}
             >
               {savedAnswer.is_correct ? "Já acertou" : "Já errou"} (
@@ -241,57 +253,78 @@ export function QuestionCard({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-[#94A3B8]/70 hidden xl:inline">
-            #{question.question_hash.slice(0, 8)}
-          </span>
           <ReadingComfortToggle />
+          <button
+            type="button"
+            onClick={() => void handleSaveErrorFlashcard()}
+            disabled={savedAsFlashcard}
+            aria-label="Salvar questão em Flashcards"
+            title={
+              savedAsFlashcard
+                ? "Salva em Flashcards SRS"
+                : "Salvar questão como Flashcard SRS"
+            }
+            className={cn(
+              "inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded border transition-colors duration-state-change cursor-pointer",
+              savedAsFlashcard
+                ? "bg-on-success-container border-success text-on-success"
+                : "bg-light-surface-container-lowest border-light-outline-variant text-light-on-surface-variant hover:text-light-primary hover:border-light-primary"
+            )}
+          >
+            {savedAsFlashcard ? (
+              <BookmarkCheck className="w-4 h-4" />
+            ) : (
+              <Bookmark className="w-4 h-4" />
+            )}
+          </button>
         </div>
-      </div>
+      </header>
 
-      {/* Sub-barra de Proveniência da Prova Real */}
-      {resolvedContext && (resolvedContext.year || resolvedContext.cargo_title) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-[#94A3B8]">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {resolvedContext.year && (
-              <span className="font-medium text-white/80">
-                {resolvedContext.year}
-              </span>
-            )}
-            {resolvedContext.uf && (
-              <>
-                <span>•</span>
-                <span>{resolvedContext.uf}</span>
-              </>
-            )}
-            {resolvedContext.level && (
-              <>
-                <span>•</span>
-                <span>{resolvedContext.level}</span>
-              </>
-            )}
-            {resolvedContext.cargo_title && (
-              <>
-                <span>•</span>
-                <span className="text-white/75 line-clamp-1 max-w-md">
-                  {resolvedContext.cargo_title}
+      {/* Sub-bar: Exam Provenance */}
+      {resolvedContext &&
+        (resolvedContext.year || resolvedContext.cargo_title) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 -mt-2 font-label text-label-sm text-light-on-surface-variant">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {resolvedContext.year && (
+                <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
+                  {resolvedContext.year}
                 </span>
-              </>
+              )}
+              {resolvedContext.uf && (
+                <>
+                  <span>•</span>
+                  <span>{resolvedContext.uf}</span>
+                </>
+              )}
+              {resolvedContext.level && (
+                <>
+                  <span>•</span>
+                  <span>{resolvedContext.level}</span>
+                </>
+              )}
+              {resolvedContext.cargo_title && (
+                <>
+                  <span>•</span>
+                  <span className="line-clamp-1 max-w-md text-light-on-surface">
+                    {resolvedContext.cargo_title}
+                  </span>
+                </>
+              )}
+            </div>
+
+            {resolvedContext.exam_id && !deferredFeedback && (
+              <Link
+                href={`/provas/${encodeURIComponent(resolvedContext.exam_id)}`}
+                className="inline-flex items-center gap-1 text-light-primary hover:underline shrink-0"
+              >
+                <span>Ver caderno</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
             )}
           </div>
+        )}
 
-          {resolvedContext.exam_id && !deferredFeedback && (
-            <Link
-              href={`/provas/${resolvedContext.exam_id}`}
-              className="inline-flex items-center gap-1 text-[#0086FF] hover:text-[#92DEFF] transition-colors shrink-0"
-            >
-              <span>Ver caderno</span>
-              <ExternalLink className="w-3 h-3" />
-            </Link>
-          )}
-        </div>
-      )}
-
-      {/* Texto-Base Expansível */}
+      {/* Base Text Accordion */}
       {question.base_text && (
         <BaseTextAccordion
           baseText={question.base_text}
@@ -300,17 +333,17 @@ export function QuestionCard({
         />
       )}
 
-      {/* Enunciado */}
+      {/* Statement */}
       <div
         className={cn(
-          "text-[15px] sm:text-base text-white/95 leading-[1.72] whitespace-pre-line mb-4",
+          "font-body text-body-md sm:text-body-lg text-light-on-surface whitespace-pre-line text-pretty",
           readingComfort && "reading-comfort-text"
         )}
       >
         {question.statement}
       </div>
 
-      {/* Moldura Limpa p/ Imagens PNG Recortadas da CDN jsDelivr */}
+      {/* Image Frame */}
       {question.has_image && question.image_url && (
         <QuestionImageFrame
           imageUrl={question.image_url}
@@ -318,43 +351,50 @@ export function QuestionCard({
         />
       )}
 
-      {/* Lista de Alternativas */}
-      <div className="space-y-2.5 mt-5">
+      {/* Alternatives Radio Group */}
+      <div
+        className="flex flex-col gap-2.5"
+        role="radiogroup"
+        aria-label="Alternativas da questão"
+      >
         {sortedAlternatives.map(([letter, text]) => {
           const upper = letter.toUpperCase();
           const isSelected = activeChoice?.toUpperCase() === upper;
-          const isOfficial =
-            !question.annulled && officialAnswer === upper;
+          const isOfficial = !question.annulled && officialAnswer === upper;
           const isCut = Boolean(eliminated[letter]);
 
           let cardStyle =
-            "bg-[#09182D] border-white/[0.08] hover:border-[#0086FF]/45";
+            "bg-light-surface-container-lowest border-light-outline-variant hover:-translate-y-0.5 hover:border-light-primary";
           let badgeStyle =
-            "bg-white/[0.06] text-[#94A3B8] border-white/[0.12]";
+            "bg-light-surface-container text-light-primary";
+          let textStyle = "text-light-on-surface";
 
           if (isRevealed) {
             if (isOfficial) {
-              cardStyle =
-                "bg-[#10B981]/12 border-[#10B981]/65 shadow-[0_0_24px_rgba(16,185,129,0.12)]";
-              badgeStyle =
-                "bg-[#10B981] text-[#020202] border-[#10B981] font-bold";
+              cardStyle = "bg-on-success-container border-success";
+              badgeStyle = "bg-success text-on-success font-semibold";
+              textStyle = "text-on-success font-medium";
             } else if (isSelected && !question.annulled) {
-              cardStyle = "bg-[#EF4444]/12 border-[#EF4444]/65";
-              badgeStyle = "bg-[#EF4444] text-white border-[#EF4444] font-bold";
+              cardStyle = "bg-light-error-container border-light-error";
+              badgeStyle = "bg-light-error text-light-on-error font-semibold";
+              textStyle = "text-light-on-error-container font-medium";
             } else {
-              cardStyle = "bg-[#09182D]/60 border-white/[0.05] opacity-65";
+              cardStyle =
+                "bg-light-surface-container-lowest border-light-outline-variant opacity-65";
             }
           } else if (isSelected) {
-            cardStyle =
-              "bg-[#0086FF]/14 border-[#0086FF] shadow-[0_0_25px_rgba(0,134,255,0.18)]";
-            badgeStyle = "bg-[#0086FF] text-white border-[#0086FF] font-semibold";
+            cardStyle = "bg-[#EFF4FF] dark:bg-dark-secondary-container/40 border-light-primary";
+            badgeStyle =
+              "bg-light-primary text-light-on-primary font-semibold";
+            textStyle = "text-light-on-surface font-medium";
           }
 
           return (
             <div
               key={letter}
               onClick={() => handleSelectOption(letter)}
-              role="button"
+              role="radio"
+              aria-checked={isSelected}
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -363,38 +403,64 @@ export function QuestionCard({
                 }
               }}
               className={cn(
-                "group relative flex items-start gap-3.5 rounded-2xl p-3.5 sm:p-4 border transition-all duration-150 cursor-pointer select-none",
+                "group relative text-left border rounded p-3 sm:p-4 flex items-start justify-between gap-3 transition-all duration-state-change cursor-pointer select-none",
                 cardStyle,
-                isCut && !isRevealed && "opacity-40"
+                isCut && !isRevealed && "opacity-45"
               )}
             >
-              <span
-                className={cn(
-                  "w-8 h-8 rounded-full border flex items-center justify-center text-xs shrink-0 mt-0.5 transition-colors",
-                  badgeStyle
-                )}
-              >
-                {upper}
-              </span>
+              <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <span
+                  className={cn(
+                    "inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-sm font-mono text-mono-md shrink-0 mt-0.5 transition-colors",
+                    badgeStyle
+                  )}
+                >
+                  {upper}
+                </span>
 
-              <span
-                className={cn(
-                  "flex-1 text-sm sm:text-[15px] leading-relaxed text-white/90 pt-1",
-                  isCut && !isRevealed && "line-through text-[#94A3B8]",
-                  readingComfort && "reading-comfort-text !text-[15px]"
-                )}
-              >
-                {text}
-              </span>
+                <span
+                  className={cn(
+                    "font-body text-body-md leading-relaxed pt-0.5",
+                    textStyle,
+                    isCut &&
+                    !isRevealed &&
+                    "line-through text-light-on-surface-variant",
+                    readingComfort && "reading-comfort-text !text-[15px]"
+                  )}
+                >
+                  {text}
+                </span>
+              </div>
+
+              {isRevealed && isOfficial && (
+                <CheckCircle2
+                  className="w-5 h-5 text-on-success shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+              )}
+
+              {isRevealed && isSelected && !isOfficial && !question.annulled && (
+                <XCircle
+                  className="w-5 h-5 text-light-error shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+              )}
 
               {!isRevealed && (
                 <button
                   type="button"
                   onClick={(e) => toggleEliminate(e, letter)}
                   title={
-                    isCut ? "Restaurar alternativa" : "Riscar/eliminar alternativa"
+                    isCut
+                      ? "Restaurar alternativa"
+                      : "Riscar / eliminar alternativa"
                   }
-                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/[0.12] flex items-center justify-center text-[#94A3B8] hover:text-white transition-opacity shrink-0 cursor-pointer"
+                  aria-label={
+                    isCut
+                      ? `Restaurar alternativa ${upper}`
+                      : `Eliminar alternativa ${upper}`
+                  }
+                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 w-7 h-7 rounded-sm bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface transition-opacity shrink-0 cursor-pointer"
                 >
                   <Scissors className="w-3.5 h-3.5" />
                 </button>
@@ -404,115 +470,115 @@ export function QuestionCard({
         })}
       </div>
 
-      {/* Rodapé de Ação / Feedback de Gabarito */}
+      {/* Action / Feedback Footer (Standard Immediate Mode) */}
       {!deferredFeedback && (
-        <div className="mt-5 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-          {!isRevealed ? (
-            <>
-              <span className="text-xs text-[#94A3B8]">
+        <>
+          {isRevealed ? (
+            <div className="bg-light-surface-container-low border border-light-outline-variant rounded p-4 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {question.annulled ? (
+                  <span className="font-label text-label-lg text-on-warning flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    Questão anulada pela banca • Pontuação atribuída a todos
+                  </span>
+                ) : isCorrect ? (
+                  <span className="font-label text-label-lg text-on-success flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    Gabarito oficial: {officialAnswer} • Você acertou
+                  </span>
+                ) : (
+                  <span className="font-label text-label-lg text-light-on-error-container flex items-center gap-1.5">
+                    <XCircle className="w-4 h-4 text-light-error shrink-0" />
+                    Gabarito oficial: {officialAnswer} • Resposta incorreta (você
+                    marcou {activeChoice?.toUpperCase()})
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={getMaterialHref(question.discipline)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary transition-colors duration-state-change"
+                  >
+                    <Library className="w-3.5 h-3.5 text-light-primary" />
+                    <span>Material de apoio</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveErrorFlashcard()}
+                    disabled={savedAsFlashcard}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary disabled:opacity-60 transition-colors duration-state-change cursor-pointer"
+                  >
+                    <Bookmark className="w-3.5 h-3.5 text-light-primary" />
+                    <span>
+                      {savedAsFlashcard
+                        ? "Salvo em Flashcards"
+                        : "+ Virar Flashcard"}
+                    </span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary transition-colors duration-state-change cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Refazer</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <footer className="pt-4 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
+              <span className="font-body text-body-md text-light-on-surface-variant">
                 {selected
                   ? `Alternativa ${selected.toUpperCase()} selecionada`
                   : "Selecione uma alternativa para responder"}
               </span>
-              <PillButton
+              <button
                 type="button"
-                variant="primary"
-                size="md"
                 disabled={!selected || submitting}
                 onClick={() => void handleConfirmAnswer()}
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none transition-all duration-state-change cursor-pointer"
               >
-                {submitting ? "Verificando..." : "Responder questão"}
-              </PillButton>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center gap-2.5">
-                {question.annulled ? (
-                  <div className="inline-flex items-center gap-2 text-sm font-medium text-amber-300">
-                    <AlertTriangle className="w-5 h-5" />
-                    <span>
-                      Questão anulada pela banca (pontuação atribuída a todos).
-                    </span>
-                  </div>
-                ) : isCorrect ? (
-                  <div className="inline-flex items-center gap-2 text-sm font-medium text-[#10B981]">
-                    <CheckCircle2 className="w-5 h-5" />
-                    <span>
-                      Parabéns! Você acertou • Gabarito Oficial:{" "}
-                      <strong>{officialAnswer}</strong>
-                    </span>
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center gap-2 text-sm font-medium text-[#EF4444]">
-                    <XCircle className="w-5 h-5" />
-                    <span>
-                      Resposta incorreta • Gabarito Oficial:{" "}
-                      <strong className="text-[#10B981]">{officialAnswer}</strong>
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <Link href={getMaterialHref(question.discipline)}>
-                  <PillButton type="button" variant="outline" size="sm">
-                    <Library className="w-3.5 h-3.5 text-[#10B981]" />
-                    <span>Material de Apoio</span>
-                  </PillButton>
-                </Link>
-
-                <PillButton
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void handleSaveErrorFlashcard()}
-                  disabled={savedAsFlashcard}
-                >
-                  <Brain className="w-3.5 h-3.5 text-[#0086FF]" />
-                  {savedAsFlashcard ? "Salvo em Flashcards!" : "+ Virar Flashcard"}
-                </PillButton>
-
-                <PillButton
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleRetry}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Refazer
-                </PillButton>
-              </div>
-            </>
+                <span>
+                  {submitting ? "Verificando..." : "Responder questão"}
+                </span>
+              </button>
+            </footer>
           )}
-        </div>
+        </>
       )}
 
-      {/* Em modo Simulado finalizado, mostra feedback enxuto */}
+      {/* Simulado Finished Feedback */}
       {deferredFeedback && isRevealed && (
-        <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs">
+        <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between font-label text-label-sm">
           {question.annulled ? (
-            <span className="text-amber-300 font-medium">
-              Questão Anulada Oficialmente
+            <span className="text-on-warning">
+              Questão anulada oficialmente
             </span>
           ) : activeChoice ? (
             <span
               className={cn(
-                "font-medium",
-                isCorrect ? "text-[#10B981]" : "text-[#EF4444]"
+                isCorrect
+                  ? "text-on-success"
+                  : "text-light-on-error-container"
               )}
             >
               {isCorrect
-                ? `Você acertou (${officialAnswer})`
-                : `Sua marcação: ${activeChoice} • Gabarito Oficial: ${officialAnswer}`}
+                ? `Você acertou • Gabarito oficial: ${officialAnswer}`
+                : `Sua marcação: ${activeChoice} • Gabarito oficial: ${officialAnswer}`}
             </span>
           ) : (
-            <span className="text-[#94A3B8]">
-              Em branco • Gabarito Oficial:{" "}
-              <strong className="text-[#10B981]">{officialAnswer}</strong>
+            <span className="text-light-on-surface-variant">
+              Em branco • Gabarito oficial:{" "}
+              <strong className="text-on-success">{officialAnswer}</strong>
             </span>
           )}
         </div>
       )}
-    </GlassCard>
+    </article>
   );
 }

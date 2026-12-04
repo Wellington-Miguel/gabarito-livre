@@ -16,30 +16,30 @@ export function PillButton({
 }: PillButtonProps) {
   const sizeClasses =
     variant === "circle"
-      ? "w-11 h-11 p-0"
+      ? "w-10 h-10 p-0 rounded-full"
       : {
-          sm: "px-4 py-2 text-xs",
-          md: "px-5 py-2.5 text-sm",
-          lg: "px-7 py-3.5 text-[15px]",
-        }[size];
+        sm: "px-3.5 py-1.5 text-label-sm rounded",
+        md: "px-4 py-2 text-label-lg rounded",
+        lg: "px-5 py-2.5 text-label-lg rounded",
+      }[size];
 
   const variantClasses = {
     primary:
-      "bg-[#0086FF] hover:bg-[#1A94FF] active:scale-[0.99] text-white font-medium shadow-[0_8px_28px_rgba(0,134,255,0.38)] border border-[#3BA1FF]/30",
+      "bg-light-primary hover:bg-light-primary-container active:scale-[0.98] text-light-on-primary font-label",
     white:
-      "bg-[#FFFFFF] hover:bg-white/90 active:scale-[0.99] text-[#020202] font-medium shadow-[0_6px_20px_rgba(255,255,255,0.16)]",
+      "bg-light-surface-container-lowest hover:bg-light-surface-container-low active:scale-[0.98] text-light-on-surface font-label border border-light-outline-variant",
     outline:
-      "bg-white/[0.03] hover:bg-white/[0.08] text-white font-normal border border-white/[0.16] hover:border-[#0086FF]/50 backdrop-blur-md",
+      "bg-light-surface-container-lowest hover:bg-light-surface-container-low text-light-on-surface font-label border border-light-outline-variant hover:border-light-primary",
     ghost:
-      "bg-transparent hover:bg-white/[0.06] text-[#94A3B8] hover:text-white font-normal",
+      "bg-transparent hover:bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-label",
     circle:
-      "bg-white/[0.05] hover:bg-[#0086FF]/20 text-white/85 hover:text-white backdrop-blur-md border border-white/[0.15] hover:border-[#0086FF]/55 shadow-[0_8px_24px_rgba(0,0,0,0.35)]",
+      "bg-light-surface-container-lowest hover:bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary border border-light-outline-variant hover:border-light-primary shadow-xs",
   }[variant];
 
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none select-none",
+        "inline-flex items-center justify-center gap-2 transition-all duration-state-change cursor-pointer disabled:opacity-50 disabled:pointer-events-none select-none",
         sizeClasses,
         variantClasses,
         className

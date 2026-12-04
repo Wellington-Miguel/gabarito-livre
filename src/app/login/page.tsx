@@ -10,8 +10,6 @@ import {
   Mail,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { PillButton } from "@/components/ui/PillButton";
 import { SegmentedPill } from "@/components/ui/SegmentedPill";
 import {
   getSupabaseBrowserClient,
@@ -101,7 +99,6 @@ function LoginContent() {
       return;
     }
 
-    // Verifica antes do redirecionamento se o provedor Google está ativo no painel do Supabase
     try {
       const cfg = getSupabaseConfig();
       const settingsRes = await fetch(
@@ -120,7 +117,7 @@ function LoginContent() {
         }
       }
     } catch {
-      // Prossegue para o fluxo padrão caso não consiga consultar settings
+      // fallback to standard OAuth flow
     }
 
     const supabase = getSupabaseBrowserClient();
@@ -136,22 +133,22 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] hero-horizon-glow flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
+    <div className="flex-1 bg-light-surface-container-low flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md anim-up">
         <div className="text-center mb-6">
           <BrandLogo size="lg" className="justify-center mb-3" />
-          <p className="text-sm text-[#94A3B8]">
+          <p className="font-body text-body-md text-light-on-surface-variant">
             Sincronize gratuitamente seu histórico de questões e simulados em
             qualquer dispositivo.
           </p>
         </div>
 
-        <GlassCard variant="glass" className="p-6 sm:p-8">
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 sm:p-8 shadow-sm">
           <SegmentedPill
             fullWidth
             options={[
               { value: "signin", label: "Entrar" },
-              { value: "signup", label: "Criar Conta" },
+              { value: "signup", label: "Criar conta" },
             ]}
             value={mode}
             onChange={(m) => {
@@ -162,62 +159,61 @@ function LoginContent() {
             className="mb-6"
           />
 
-          {/* Banner Híbrido de Respostas Pendentes */}
           {pendingCount > 0 && !user && (
-            <div className="mb-5 rounded-2xl bg-[#0086FF]/12 border border-[#0086FF]/35 p-3.5 flex items-start gap-3 text-xs">
-              <CloudUpload className="w-4 h-4 text-[#0086FF] shrink-0 mt-0.5" />
-              <span className="text-white/90 leading-relaxed">
+            <div className="mb-5 rounded bg-[#EFF4FF] dark:bg-dark-secondary-container/40 border border-light-primary/40 p-3.5 flex items-start gap-3 font-body text-body-md text-light-on-surface">
+              <CloudUpload className="w-4 h-4 text-light-primary shrink-0 mt-0.5" />
+              <span>
                 Você possui{" "}
-                <strong className="text-[#92DEFF]">
+                <strong className="text-light-primary tabular-nums">
                   {pendingCount}{" "}
                   {pendingCount === 1
                     ? "questão resolvida"
                     : "questões resolvidas"}
                 </strong>{" "}
                 neste navegador. Ao autenticar, tudo será sincronizado
-                automaticamente via <code className="text-[#92DEFF]">submit_answer</code>.
+                automaticamente na nuvem.
               </span>
             </div>
           )}
 
           {errorMsg && (
-            <div className="mb-4 rounded-2xl bg-[#EF4444]/12 border border-[#EF4444]/35 p-3.5 flex items-start gap-2.5 text-xs text-red-200">
-              <AlertCircle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
+            <div className="mb-4 rounded bg-light-error-container border border-light-error/50 p-3.5 flex items-start gap-2.5 font-body text-body-md text-light-on-error-container">
+              <AlertCircle className="w-4 h-4 text-light-error shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="mb-4 rounded-2xl bg-[#10B981]/12 border border-[#10B981]/35 p-3.5 flex items-start gap-2.5 text-xs text-emerald-200">
-              <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+            <div className="mb-4 rounded bg-on-success-container border border-success/50 p-3.5 flex items-start gap-2.5 font-body text-body-md text-on-success">
+              <CheckCircle2 className="w-4 h-4 text-on-success shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
           )}
 
           <form onSubmit={(e) => void handleEmailAuth(e)} className="space-y-4">
-            <div>
-              <label className="block text-xs text-[#94A3B8] mb-1.5">
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-label-sm text-light-on-surface-variant">
                 E-mail
-              </label>
+              </span>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#94A3B8] absolute left-4 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   placeholder="voce@exemplo.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-full bg-[#09182D] border border-white/[0.11] pl-11 pr-4 py-3 text-sm text-white placeholder:text-[#94A3B8]/60 focus:outline-none focus:border-[#0086FF]"
+                  className="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none focus:border-light-primary"
                 />
               </div>
-            </div>
+            </label>
 
-            <div>
-              <label className="block text-xs text-[#94A3B8] mb-1.5">
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-label-sm text-light-on-surface-variant">
                 Senha (mínimo 6 caracteres)
-              </label>
+              </span>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#94A3B8] absolute left-4 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
@@ -225,40 +221,36 @@ function LoginContent() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-full bg-[#09182D] border border-white/[0.11] pl-11 pr-4 py-3 text-sm text-white placeholder:text-[#94A3B8]/60 focus:outline-none focus:border-[#0086FF]"
+                  className="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none focus:border-light-primary"
                 />
               </div>
-            </div>
+            </label>
 
-            <PillButton
+            <button
               type="submit"
-              variant="primary"
-              size="lg"
               disabled={loading}
-              className="w-full mt-2"
+              className="w-full mt-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-[0.98] disabled:opacity-50 transition-all duration-state-change cursor-pointer"
             >
               {loading
                 ? "Autenticando..."
                 : mode === "signin"
-                ? "Entrar e Sincronizar"
-                : "Criar Conta Gratuita"}
-            </PillButton>
+                ? "Entrar e sincronizar"
+                : "Criar conta gratuita"}
+            </button>
           </form>
 
           <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-white/[0.09]" />
-            <span className="text-[11px] uppercase tracking-wider text-[#94A3B8]">
+            <div className="h-px flex-1 bg-light-outline-variant" />
+            <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
               ou continue com
             </span>
-            <div className="h-px flex-1 bg-white/[0.09]" />
+            <div className="h-px flex-1 bg-light-outline-variant" />
           </div>
 
-          <PillButton
+          <button
             type="button"
-            variant="outline"
-            size="lg"
-            className="w-full"
             onClick={() => void handleGoogleOAuth()}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -279,8 +271,8 @@ function LoginContent() {
               />
             </svg>
             <span>Continuar com Google</span>
-          </PillButton>
-        </GlassCard>
+          </button>
+        </article>
       </div>
     </div>
   );
@@ -290,7 +282,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[60dvh] flex items-center justify-center text-sm text-[#94A3B8]">
+        <div className="min-h-[60dvh] flex items-center justify-center font-body text-body-md text-light-on-surface-variant">
           Carregando autenticação...
         </div>
       }

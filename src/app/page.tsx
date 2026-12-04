@@ -4,22 +4,17 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowDown,
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
   CheckCircle2,
   Clock,
-  FileCheck2,
-  BarChart3,
-  Settings2,
-  Sparkles,
-  ChevronRight,
-  Library,
+  ListChecks,
   Target,
+  TrendingUp,
+  XCircle,
 } from "lucide-react";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { PillButton } from "@/components/ui/PillButton";
-import { SegmentedPill } from "@/components/ui/SegmentedPill";
-import { PerformanceAreaChart } from "@/components/charts/PerformanceAreaChart";
 import {
   CANONICAL_DISCIPLINES,
   LEVELS,
@@ -27,17 +22,64 @@ import {
   UFS,
   YEARS,
 } from "@/lib/constants";
-import { formatNumber, formatRelativeDate } from "@/lib/utils";
+import { cn, formatNumber, formatRelativeDate } from "@/lib/utils";
 import { useStudy } from "@/providers/study-provider";
+
+const STUDY_PATHS = [
+  {
+    step: "01",
+    title: "Revisar a teoria",
+    mobileTitle: "Revisar a teoria",
+    description:
+      "Resumos, mapas mentais, leis grifadas e apostilas organizados por disciplina.",
+    cta: "Ver materiais",
+    mobileCta: "Ver materiais →",
+    href: "/materiais",
+    icon: BookOpen,
+  },
+  {
+    step: "02",
+    title: "Resolver questões",
+    mobileTitle: "Resolver questões",
+    description:
+      "Pratique com questões reais da FGV e filtre pelo assunto que quer dominar.",
+    cta: "Abrir banco de questões",
+    mobileCta: "Abrir banco →",
+    href: "/questoes",
+    icon: ListChecks,
+  },
+  {
+    step: "03",
+    title: "Fazer um simulado",
+    mobileTitle: "Fazer simulado",
+    description:
+      "Treine com cadernos de provas reais e cronômetro, no seu ritmo.",
+    cta: "Ver provas e simulados",
+    mobileCta: "Ver provas →",
+    href: "/provas",
+    icon: Clock,
+  },
+  {
+    step: "04",
+    title: "Conhecer a banca",
+    mobileTitle: "Conhecer a banca",
+    description:
+      "Entenda como a sua examinadora cobra os conteúdos e o que priorizar.",
+    cta: "Explorar as bancas",
+    mobileCta: "Explorar →",
+    href: "/bancas",
+    icon: Target,
+  },
+] as const;
 
 export default function HomePage() {
   const router = useRouter();
   const { answersList, user } = useStudy();
 
   const [quickMode, setQuickMode] = useState<"questoes" | "provas">("questoes");
-  const [quickDiscipline, setQuickDiscipline] = useState("Língua Portuguesa");
-  const [quickYear, setQuickYear] = useState("2025");
-  const [quickLevel, setQuickLevel] = useState("Superior");
+  const [quickDiscipline, setQuickDiscipline] = useState("");
+  const [quickYear, setQuickYear] = useState("");
+  const [quickLevel, setQuickLevel] = useState("");
   const [quickUf, setQuickUf] = useState("");
 
   const correctCount = answersList.filter((a) => a.is_correct).length;
@@ -52,493 +94,458 @@ export default function HomePage() {
       if (quickDiscipline) params.set("discipline", quickDiscipline);
       if (quickYear) params.set("year", quickYear);
       if (quickLevel) params.set("level", quickLevel);
-      router.push(`/questoes?${params.toString()}`);
+      const qs = params.toString();
+      router.push(qs ? `/questoes?${qs}` : "/questoes");
     } else {
       if (quickYear) params.set("year", quickYear);
       if (quickLevel) params.set("level", quickLevel);
       if (quickUf) params.set("uf", quickUf);
-      router.push(`/provas?${params.toString()}`);
+      const qs = params.toString();
+      router.push(qs ? `/provas?${qs}` : "/provas");
     }
   };
 
   return (
-    <div className="w-full overflow-hidden">
-      {/* =================================================================== */}
-      {/* SEÇÃO HERO ESPACIAL (#020202 -> #011025 + Glow Radial Estilo Noma) */}
-      {/* =================================================================== */}
-      <section className="relative bg-[#020202] hero-horizon-glow pt-10 pb-20 sm:pt-14 sm:pb-24 border-b border-white/[0.08]">
-        {/* Textura sutil estelar no topo */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-30"
-          style={{
-            backgroundImage:
-              "radial-gradient(1px 1px at 18% 22%, rgba(255,255,255,0.8) 50%, transparent 100%), radial-gradient(1px 1px at 76% 16%, rgba(146,222,255,0.9) 50%, transparent 100%), radial-gradient(1.5px 1.5px at 52% 10%, rgba(255,255,255,0.7) 50%, transparent 100%), radial-gradient(1px 1px at 86% 42%, rgba(255,255,255,0.6) 50%, transparent 100%), radial-gradient(1px 1px at 12% 58%, rgba(146,222,255,0.7) 50%, transparent 100%)",
-          }}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Topo Centralizado (01_layout_noma.jpg) */}
-          <div className="max-w-3xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.03] border border-[#0086FF]/40 text-xs text-white/90 mb-6 backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-[#0086FF]" />
-              <span>Plataforma Open Source • Zero Fricção</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.65rem] font-semibold tracking-[-0.03em] leading-[1.08] text-white">
-              Sua Aprovação Avança{" "}
-              <span className="block mt-1">
-                Onde Você{" "}
-                <span className="text-ice-gradient">Decidir Estudar.</span>
-              </span>
+    <div className="w-full flex flex-col">
+      {/* Section 1: Deep Cobalt Hero Band + Floating White Practice Card */}
+      <section className="hero-grid-bg text-dark-on-surface">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-7 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+          <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
+            <h1 className="anim-up font-display text-display-lg-mobile sm:text-display-lg text-dark-on-surface text-balance">
+              Estude para concursos.
+              <br />
+              <span className="text-dark-secondary">No seu ritmo.</span>
             </h1>
 
-            <p className="mt-5 text-sm sm:text-base text-[#94A3B8] max-w-2xl mx-auto leading-relaxed font-normal">
-              Explore gratuitamente{" "}
-              <strong className="text-white font-medium">
-                {formatNumber(PLATFORM_STATS.uniqueQuestions)} questões únicas
-              </strong>{" "}
-              e{" "}
-              <strong className="text-white font-medium">
-                {formatNumber(PLATFORM_STATS.totalExams)} cadernos reais da FGV
-              </strong>{" "}
-              com gabarito 100% auditado. Comece sem login e sincronize na nuvem
-              quando quiser.
+            <p className="anim-up anim-d1 font-body text-body-md sm:text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+              Resolva questões reais da FGV, revise a teoria e faça simulados.
+              Escolha por onde começar, sem precisar criar conta.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/materiais">
-                <PillButton variant="primary" size="lg">
-                  <Library className="w-4 h-4" />
-                  Material de Apoio
-                </PillButton>
-              </Link>
-              <Link href="/bancas">
-                <PillButton variant="outline" size="lg">
-                  <Target className="w-4 h-4 text-[#0086FF]" />
-                  Banca em Foco
-                </PillButton>
-              </Link>
-              <Link href="/questoes">
-                <PillButton variant="outline" size="lg">
-                  Explorar Questões
-                </PillButton>
-              </Link>
-              <Link href="/provas">
-                <PillButton variant="outline" size="lg">
-                  Simular Prova Real
-                </PillButton>
-              </Link>
+            <div className="anim-up anim-d2 hidden sm:block">
+              <a
+                href="#caminhos"
+                className="inline-flex items-center gap-1.5 font-label text-label-lg text-dark-on-surface underline underline-offset-4 hover:text-dark-secondary transition-colors duration-state-change"
+              >
+                <span>Ver caminhos de estudo</span>
+                <ArrowDown className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="anim-up anim-d3 pt-5 sm:pt-6 mt-1 sm:mt-2 border-t border-dark-outline-variant grid grid-cols-3 gap-4 sm:gap-6">
+              <div>
+                <p className="font-display text-headline-md sm:text-headline-lg text-dark-on-surface tabular-nums">
+                  {formatNumber(PLATFORM_STATS.uniqueQuestions)}
+                </p>
+                <p className="font-label text-label-sm text-dark-on-surface-variant">
+                  questões únicas
+                </p>
+              </div>
+              <div>
+                <p className="font-display text-headline-md sm:text-headline-lg text-dark-on-surface tabular-nums">
+                  {formatNumber(PLATFORM_STATS.totalExams)}
+                </p>
+                <p className="font-label text-label-sm text-dark-on-surface-variant">
+                  cadernos reais da FGV
+                </p>
+              </div>
+              <div>
+                <p className="font-display text-headline-md sm:text-headline-lg text-dark-on-surface tabular-nums">
+                  {PLATFORM_STATS.totalDisciplines}
+                </p>
+                <p className="font-label text-label-sm text-dark-on-surface-variant">
+                  disciplinas
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Grid Assimétrico de Cards de Vidro Flutuantes (Estilo Noma) */}
-          <div className="mt-12 lg:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            {/* Coluna Esquerda: "Acervo & Saldo" + "Atividade Recente" */}
-            <div className="lg:col-span-4 space-y-5">
-              <GlassCard variant="glass" className="p-5 sm:p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm font-medium text-white">
-                    Base Oficial Consolidada
-                  </span>
-                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#0086FF]/15 text-[#92DEFF] border border-[#0086FF]/30">
-                    FGV • 2012–2026
-                  </span>
-                </div>
-                <div className="divide-y divide-white/[0.08] text-sm">
-                  <div className="py-2.5 flex items-center justify-between">
-                    <span className="text-[#94A3B8]">Questões Únicas</span>
-                    <span className="font-semibold text-white tabular-nums">
-                      {formatNumber(PLATFORM_STATS.uniqueQuestions)}
-                    </span>
-                  </div>
-                  <div className="py-2.5 flex items-center justify-between">
-                    <span className="text-[#94A3B8]">Provas Reais</span>
-                    <span className="font-semibold text-white tabular-nums">
-                      {formatNumber(PLATFORM_STATS.totalExams)}
-                    </span>
-                  </div>
-                  <div className="py-2.5 flex items-center justify-between">
-                    <span className="text-[#94A3B8]">Disciplinas Canônicas</span>
-                    <span className="font-semibold text-white tabular-nums">
-                      {PLATFORM_STATS.totalDisciplines}
-                    </span>
-                  </div>
-                  <div className="pt-2.5 flex items-center justify-between">
-                    <span className="text-[#94A3B8]">Seu Ritmo Atual</span>
-                    <span className="font-semibold text-[#92DEFF] tabular-nums">
-                      {answersList.length} resolvidas ({accuracy}%)
-                    </span>
-                  </div>
-                </div>
-              </GlassCard>
-
-              <GlassCard variant="glass" className="p-5 sm:p-6">
-                <div className="flex items-center justify-between mb-3.5">
-                  <span className="text-sm font-medium text-white">
-                    Atividade Recente
-                  </span>
-                  <Link
-                    href="/desempenho"
-                    className="text-xs text-[#0086FF] hover:text-[#92DEFF]"
-                  >
-                    Ver tudo
-                  </Link>
-                </div>
-
-                {answersList.length === 0 ? (
-                  <div className="rounded-2xl bg-hatch p-4 border border-white/[0.08] text-xs text-[#94A3B8] leading-relaxed">
-                    Nenhuma questão respondida ainda. Suas respostas ficam salvas
-                    automaticamente{" "}
-                    <strong className="text-white">
-                      {user ? "na nuvem" : "neste dispositivo"}
-                    </strong>
-                    .
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {answersList.slice(0, 2).map((item) => (
-                      <div
-                        key={item.question_hash}
-                        className="flex items-center justify-between gap-3 py-1"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-white/[0.05] border border-white/[0.1] flex items-center justify-center shrink-0">
-                            <CheckCircle2
-                              className={
-                                item.is_correct
-                                  ? "w-4 h-4 text-[#10B981]"
-                                  : "w-4 h-4 text-[#EF4444]"
-                              }
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-medium text-white truncate">
-                              {item.discipline ?? `Questão #${item.question_hash.slice(0, 6)}`}
-                            </p>
-                            <p className="text-[11px] text-[#94A3B8]">
-                              {formatRelativeDate(item.answered_at)}
-                            </p>
-                          </div>
-                        </div>
-                        <span
-                          className={
-                            item.is_correct
-                              ? "text-xs font-semibold text-[#10B981]"
-                              : "text-xs font-semibold text-[#EF4444]"
-                          }
-                        >
-                          Alt. {item.selected_option}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </GlassCard>
-            </div>
-
-            {/* Centro Visual + Dock Circular de Vidro (Desktop >= 1024px) */}
-            <div className="hidden lg:flex lg:col-span-3 flex-col items-end justify-center pr-2">
-              <div className="flex flex-col gap-3">
-                <Link href="/bancas" title="Banca em Foco">
-                  <PillButton variant="circle" aria-label="Banca em Foco">
-                    <Target className="w-4 h-4" />
-                  </PillButton>
-                </Link>
-                <Link href="/questoes" title="Explorador de Questões">
-                  <PillButton variant="circle" aria-label="Explorador de Questões">
-                    <BookOpen className="w-4 h-4" />
-                  </PillButton>
-                </Link>
-                <Link href="/provas" title="Catálogo de Simulados">
-                  <PillButton variant="circle" aria-label="Catálogo de Simulados">
-                    <FileCheck2 className="w-4 h-4" />
-                  </PillButton>
-                </Link>
-                <Link href="/desempenho" title="Análise de Desempenho">
-                  <PillButton variant="circle" aria-label="Análise de Desempenho">
-                    <BarChart3 className="w-4 h-4" />
-                  </PillButton>
-                </Link>
-                <Link href="/login" title="Sincronização em Nuvem">
-                  <PillButton variant="circle" aria-label="Sincronização em Nuvem">
-                    <Settings2 className="w-4 h-4" />
-                  </PillButton>
-                </Link>
+          {/* Floating White Quick-Start Card */}
+          <div className="lg:col-span-5 anim-up anim-d2">
+            <article className="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-md p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 hover:-translate-y-0.5 transition-transform duration-state-change shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low text-light-primary">
+                  <Target className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <h2 className="sm:hidden font-title text-title-lg text-light-on-surface">
+                  Comece a praticar
+                </h2>
+                <span className="font-mono text-mono-md text-light-on-surface-variant">
+                  FGV • 2012–2026
+                </span>
               </div>
-            </div>
 
-            {/* Coluna Direita: Launcher Interativo (Inspirado no widget Send/Receive Noma) */}
-            <div className="lg:col-span-5">
-              <GlassCard variant="glass" className="p-5 sm:p-6">
-                <SegmentedPill
-                  fullWidth
-                  options={[
-                    { value: "questoes", label: "Questões" },
-                    { value: "provas", label: "Simulados" },
-                  ]}
-                  value={quickMode}
-                  onChange={setQuickMode}
-                  className="mb-5"
-                />
-
-                {quickMode === "questoes" ? (
-                  <div className="space-y-3.5">
-                    <div>
-                      <label className="block text-xs text-[#94A3B8] mb-1.5">
-                        Disciplina Canônica (61 opções)
-                      </label>
-                      <select
-                        value={quickDiscipline}
-                        onChange={(e) => setQuickDiscipline(e.target.value)}
-                        className="w-full rounded-full bg-[#09182D] border border-white/[0.11] px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0086FF]"
-                      >
-                        <option value="">Todas as disciplinas</option>
-                        {CANONICAL_DISCIPLINES.map((d) => (
-                          <option key={d.name} value={d.name}>
-                            {d.name} ({formatNumber(d.count)})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs text-[#94A3B8] mb-1.5">
-                          Ano da Prova
-                        </label>
-                        <select
-                          value={quickYear}
-                          onChange={(e) => setQuickYear(e.target.value)}
-                          className="w-full rounded-full bg-[#09182D] border border-white/[0.11] px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0086FF]"
-                        >
-                          <option value="">Todos</option>
-                          {YEARS.map((y) => (
-                            <option key={y} value={String(y)}>
-                              {y}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs text-[#94A3B8] mb-1.5">
-                          Escolaridade
-                        </label>
-                        <select
-                          value={quickLevel}
-                          onChange={(e) => setQuickLevel(e.target.value)}
-                          className="w-full rounded-full bg-[#09182D] border border-white/[0.11] px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0086FF]"
-                        >
-                          <option value="">Todas</option>
-                          {LEVELS.map((lv) => (
-                            <option key={lv} value={lv}>
-                              {lv}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3.5">
-                    <div>
-                      <label className="block text-xs text-[#94A3B8] mb-1.5">
-                        Unidade Federativa (UF)
-                      </label>
-                      <select
-                        value={quickUf}
-                        onChange={(e) => setQuickUf(e.target.value)}
-                        className="w-full rounded-full bg-[#09182D] border border-white/[0.11] px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0086FF]"
-                      >
-                        <option value="">Nacional + Todos os Estados</option>
-                        {UFS.map((u) => (
-                          <option key={u.code} value={u.code}>
-                            {u.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs text-[#94A3B8] mb-1.5">
-                          Ano do Edital
-                        </label>
-                        <select
-                          value={quickYear}
-                          onChange={(e) => setQuickYear(e.target.value)}
-                          className="w-full rounded-full bg-[#09182D] border border-white/[0.11] px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0086FF]"
-                        >
-                          <option value="">Todos</option>
-                          {YEARS.map((y) => (
-                            <option key={y} value={String(y)}>
-                              {y}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs text-[#94A3B8] mb-1.5">
-                          Escolaridade
-                        </label>
-                        <select
-                          value={quickLevel}
-                          onChange={(e) => setQuickLevel(e.target.value)}
-                          className="w-full rounded-full bg-[#09182D] border border-white/[0.11] px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0086FF]"
-                        >
-                          <option value="">Todas</option>
-                          {LEVELS.map((lv) => (
-                            <option key={lv} value={lv}>
-                              {lv}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <p className="text-xs text-[#94A3B8] mt-4 mb-4">
-                  Filtros combináveis instantâneos com textos-base e figuras em
-                  200 DPI.
+              <div className="hidden sm:block">
+                <h2 className="font-headline text-headline-md text-light-on-surface">
+                  Comece a praticar
+                </h2>
+                <p className="font-body text-body-md text-light-on-surface-variant">
+                  Escolha o que quer estudar agora.
                 </p>
+              </div>
 
-                <PillButton
+              <div
+                role="tablist"
+                aria-label="Modo de prática"
+                className="grid grid-cols-2 p-1 rounded bg-light-surface-container-low border border-light-outline-variant gap-1"
+              >
+                <button
                   type="button"
-                  variant="primary"
-                  size="lg"
-                  className="w-full"
-                  onClick={handleQuickLaunch}
+                  role="tab"
+                  aria-selected={quickMode === "questoes"}
+                  onClick={() => setQuickMode("questoes")}
+                  className={cn(
+                    "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-sm font-label text-label-lg transition-colors duration-state-change cursor-pointer",
+                    quickMode === "questoes"
+                      ? "bg-light-surface-container-lowest text-light-primary border border-light-outline-variant"
+                      : "text-light-on-surface-variant hover:text-light-on-surface border border-transparent"
+                  )}
                 >
+                  <ListChecks className="hidden sm:inline w-4 h-4" aria-hidden="true" />
+                  <span>Questões</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={quickMode === "provas"}
+                  onClick={() => setQuickMode("provas")}
+                  className={cn(
+                    "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-sm font-label text-label-lg transition-colors duration-state-change cursor-pointer",
+                    quickMode === "provas"
+                      ? "bg-light-surface-container-lowest text-light-primary border border-light-outline-variant"
+                      : "text-light-on-surface-variant hover:text-light-on-surface border border-transparent"
+                  )}
+                >
+                  <Clock className="hidden sm:inline w-4 h-4" aria-hidden="true" />
+                  <span>Simulados</span>
+                </button>
+              </div>
+
+              {quickMode === "questoes" ? (
+                <div className="flex flex-col gap-3">
+                  <label className="flex flex-col gap-1">
+                    <span className="font-label text-label-sm text-light-on-surface-variant">
+                      Disciplina
+                    </span>
+                    <select
+                      value={quickDiscipline}
+                      onChange={(e) => setQuickDiscipline(e.target.value)}
+                      className="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                    >
+                      <option value="">Todas as disciplinas</option>
+                      {CANONICAL_DISCIPLINES.map((d) => (
+                        <option key={d.name} value={d.name}>
+                          {d.name} ({formatNumber(d.count)})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="flex flex-col gap-1">
+                      <span className="font-label text-label-sm text-light-on-surface-variant">
+                        Ano da prova
+                      </span>
+                      <select
+                        value={quickYear}
+                        onChange={(e) => setQuickYear(e.target.value)}
+                        className="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                      >
+                        <option value="">Todos os anos</option>
+                        {YEARS.map((y) => (
+                          <option key={y} value={String(y)}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="font-label text-label-sm text-light-on-surface-variant">
+                        Escolaridade
+                      </span>
+                      <select
+                        value={quickLevel}
+                        onChange={(e) => setQuickLevel(e.target.value)}
+                        className="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                      >
+                        <option value="">Todos os níveis</option>
+                        {LEVELS.map((lv) => (
+                          <option key={lv} value={lv}>
+                            {lv}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <label className="flex flex-col gap-1">
+                    <span className="font-label text-label-sm text-light-on-surface-variant">
+                      Unidade Federativa (UF)
+                    </span>
+                    <select
+                      value={quickUf}
+                      onChange={(e) => setQuickUf(e.target.value)}
+                      className="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                    >
+                      <option value="">Nacional + Todos os Estados</option>
+                      {UFS.map((u) => (
+                        <option key={u.code} value={u.code}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="flex flex-col gap-1">
+                      <span className="font-label text-label-sm text-light-on-surface-variant">
+                        Ano do edital
+                      </span>
+                      <select
+                        value={quickYear}
+                        onChange={(e) => setQuickYear(e.target.value)}
+                        className="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                      >
+                        <option value="">Todos os anos</option>
+                        {YEARS.map((y) => (
+                          <option key={y} value={String(y)}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="font-label text-label-sm text-light-on-surface-variant">
+                        Escolaridade
+                      </span>
+                      <select
+                        value={quickLevel}
+                        onChange={(e) => setQuickLevel(e.target.value)}
+                        className="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                      >
+                        <option value="">Todos os níveis</option>
+                        {LEVELS.map((lv) => (
+                          <option key={lv} value={lv}>
+                            {lv}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleQuickLaunch}
+                className="w-full inline-flex items-center justify-between px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-[0.98] transition-all duration-state-change cursor-pointer"
+              >
+                <span>
                   {quickMode === "questoes"
-                    ? "Iniciar Bateria de Questões"
-                    : "Abrir Catálogo de Simulados"}
-                </PillButton>
-              </GlassCard>
-            </div>
+                    ? "Resolver questões"
+                    : "Explorar simulados"}
+                </span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* =================================================================== */}
-      {/* SEÇÃO INFERIOR MARINHO (#011025 + Container Elevado #0F1B31)       */}
-      {/* =================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
-            <h2 className="text-2xl sm:text-4xl font-bold uppercase tracking-[-0.02em] text-white leading-tight">
-              Foco Absoluto no Que
-              <br />
-              Define a Sua Nota.
+      {/* Section 2: "O que vamos estudar hoje?" (Numbered Study Trail 01..04 on White Surface) */}
+      <section
+        id="caminhos"
+        className="bg-light-surface-container-lowest py-7 sm:py-14 border-b border-light-outline-variant"
+      >
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 flex flex-col gap-5 sm:gap-8">
+          <div className="anim-up flex flex-col gap-1">
+            <h2 className="font-headline text-headline-md sm:text-headline-lg text-light-on-surface">
+              O que vamos estudar hoje?
             </h2>
-          </div>
-          <div className="flex flex-col sm:items-end gap-2">
-            <Link href="/desempenho">
-              <PillButton variant="outline" size="md">
-                Painel de Desempenho
-              </PillButton>
-            </Link>
-            <p className="text-xs text-[#94A3B8] max-w-xs sm:text-right">
-              Métricas granulares por disciplina, módulo e evolução diária de
-              acerto.
+            <p className="hidden sm:block font-body text-body-md text-light-on-surface-variant">
+              Escolha um caminho para a sua próxima sessão.
             </p>
           </div>
-        </div>
 
-        {/* Container Elevado (#0F1B31) estilo "Apple Inc. / A little clarity" */}
-        <GlassCard variant="elevated" className="p-5 sm:p-8 mb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7">
-              <PerformanceAreaChart answers={answersList} demoFallback />
-            </div>
-
-            <div className="lg:col-span-5 space-y-5">
-              <h3 className="text-2xl sm:text-3xl font-semibold text-white leading-tight">
-                Clareza real em cada sessão de estudo.
-              </h3>
-              <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
-                Identifique seus pontos fortes entre as 61 disciplinas da FGV,
-                simule cadernos completos com cronômetro oficial e acompanhe sua
-                curva de retenção sem anúncios ou paywalls.
-              </p>
-
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/[0.11] p-4">
-                  <Clock className="w-4 h-4 text-[#0086FF] mb-2" />
-                  <p className="text-lg font-semibold text-white">1.499</p>
-                  <p className="text-xs text-[#94A3B8]">
-                    Cadernos reais com cronômetro
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/[0.11] p-4">
-                  <BookOpen className="w-4 h-4 text-[#0086FF] mb-2" />
-                  <p className="text-lg font-semibold text-white">5.511</p>
-                  <p className="text-xs text-[#94A3B8]">
-                    Gráficos e figuras via CDN
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <Link href="/desempenho">
-                  <PillButton variant="primary" size="lg">
-                    <span>Ver análise detalhada</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </PillButton>
+          <div className="anim-up anim-d1 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 items-stretch">
+            {STUDY_PATHS.map((path) => {
+              const Icon = path.icon;
+              return (
+                <Link
+                  key={path.step}
+                  href={path.href}
+                  className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 sm:p-6 flex flex-col justify-between gap-2 sm:gap-5 h-full hover:-translate-y-1 hover:border-light-primary transition-all duration-state-change"
+                >
+                  <div className="flex flex-col gap-2 sm:gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low text-light-primary">
+                        <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-mono-md text-light-on-surface-variant">
+                        {path.step}
+                      </span>
+                    </div>
+                    <h3 className="font-title text-title-md text-light-on-surface">
+                      <span className="sm:hidden">{path.mobileTitle}</span>
+                      <span className="hidden sm:inline">{path.title}</span>
+                    </h3>
+                    <p className="hidden sm:block font-body text-body-md text-light-on-surface-variant">
+                      {path.description}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center justify-between font-label text-label-sm text-light-primary">
+                    <span className="sm:hidden">{path.mobileCta}</span>
+                    <span className="hidden sm:inline">{path.cta}</span>
+                    <ArrowRight
+                      className="hidden sm:inline w-4 h-4"
+                      aria-hidden="true"
+                    />
+                  </span>
                 </Link>
-              </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: "Encontre sua disciplina" (Tinted Surface with Right-Aligned Counts) */}
+      <section className="bg-light-surface-container-low py-7 sm:py-14 border-b border-light-outline-variant">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-start">
+          <div className="lg:col-span-4 flex flex-col gap-3 sm:gap-4">
+            <div className="flex items-center justify-between lg:block">
+              <h2 className="font-headline text-headline-md sm:text-headline-lg text-light-on-surface text-balance">
+                Encontre sua disciplina
+              </h2>
+              <Link
+                href="/questoes"
+                className="lg:hidden font-label text-label-sm text-light-primary hover:underline"
+              >
+                Ver {PLATFORM_STATS.totalDisciplines}
+              </Link>
+            </div>
+            <p className="hidden sm:block font-body text-body-md text-light-on-surface-variant text-pretty">
+              Comece pelas matérias mais frequentes no banco de questões da FGV.
+            </p>
+            <div className="hidden lg:block">
+              <Link
+                href="/questoes"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary transition-colors duration-state-change"
+              >
+                <span>Ver as {PLATFORM_STATS.totalDisciplines} disciplinas</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
-        </GlassCard>
 
-        {/* Atalhos Rápidos por Disciplinas Mais Cobradas */}
-        <div>
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-lg font-semibold text-white">
-              Disciplinas em Destaque na FGV
-            </h3>
-            <Link
-              href="/questoes"
-              className="text-xs text-[#0086FF] hover:text-[#92DEFF] inline-flex items-center gap-1"
-            >
-              <span>Ver todas as 61 disciplinas</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-outline-variant overflow-hidden">
             {CANONICAL_DISCIPLINES.slice(0, 8).map((disc) => (
               <Link
                 key={disc.name}
                 href={`/questoes?discipline=${encodeURIComponent(disc.name)}`}
-                className="group"
+                className="px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-4 hover:bg-light-surface-container-low transition-colors duration-state-change group"
               >
-                <GlassCard
-                  variant="frosted"
-                  interactive
-                  className="p-5 h-full flex flex-col justify-between gap-4"
-                >
-                  <div>
-                    <span className="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.07] text-[#94A3B8] border border-white/[0.09]">
-                      {disc.module}
-                    </span>
-                    <h4 className="text-[15px] font-semibold text-white mt-2.5 line-clamp-2 group-hover:text-[#92DEFF] transition-colors">
-                      {disc.name}
-                    </h4>
-                  </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-white/[0.09]">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white text-[#0066CC] text-xs font-semibold shadow-sm">
-                      {formatNumber(disc.count)} aparições
-                    </span>
-                    <span className="w-7 h-7 rounded-full bg-white/[0.07] group-hover:bg-[#0086FF] flex items-center justify-center text-[#0086FF] group-hover:text-white transition-colors">
-                      <ArrowUpRight className="w-4 h-4" />
-                    </span>
-                  </div>
-                </GlassCard>
+                <span className="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">
+                  {disc.name}
+                </span>
+                <span className="inline-flex items-center gap-2 sm:gap-3 font-mono text-mono-md text-light-on-surface-variant tabular-nums shrink-0">
+                  <span>
+                    {formatNumber(disc.count)}
+                    <span className="hidden sm:inline"> questões</span>
+                  </span>
+                  <ArrowUpRight
+                    className="w-4 h-4 text-light-on-surface-variant group-hover:text-light-primary transition-colors"
+                    aria-hidden="true"
+                  />
+                </span>
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Section 4: "Acompanhe sua evolução" Banner + Real Local/Cloud Activity */}
+      <section className="bg-light-surface-container-lowest py-8 sm:py-12">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
+          <article className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-5 sm:p-6 flex flex-col gap-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 sm:gap-6">
+              <div className="flex items-start sm:items-center gap-4">
+                <span className="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary shrink-0">
+                  <TrendingUp className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="font-title text-title-md text-light-on-surface">
+                    Acompanhe sua evolução
+                  </h2>
+                  <p className="font-body text-body-md text-light-on-surface-variant">
+                    {answersList.length > 0 ? (
+                      <>
+                        Você já respondeu{" "}
+                        <strong className="text-light-on-surface tabular-nums">
+                          {formatNumber(answersList.length)}{" "}
+                          {answersList.length === 1 ? "questão" : "questões"}
+                        </strong>{" "}
+                        com{" "}
+                        <strong className="text-light-primary tabular-nums">
+                          {accuracy}% de acerto
+                        </strong>{" "}
+                        • Salvo {user ? "na nuvem" : "neste dispositivo"}.
+                      </>
+                    ) : (
+                      "Veja sua taxa de acertos, seu histórico e o que vale revisar."
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                href="/desempenho"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary transition-colors duration-state-change"
+              >
+                <span>Ver desempenho</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {answersList.length > 0 && (
+              <div className="pt-4 border-t border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {answersList.slice(0, 3).map((item) => (
+                  <div
+                    key={item.question_hash}
+                    className="bg-light-surface-container-lowest border border-light-outline-variant rounded px-3.5 py-2.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {item.is_correct ? (
+                        <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                      ) : (
+                        <XCircle className="w-4 h-4 text-light-error shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-label text-label-sm text-light-on-surface truncate">
+                          {item.discipline ??
+                            `Questão #${item.question_hash.slice(0, 6)}`}
+                        </p>
+                        <p className="text-[11px] text-light-on-surface-variant">
+                          {formatRelativeDate(item.answered_at)}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={cn(
+                        "font-mono text-mono-md tabular-nums shrink-0",
+                        item.is_correct
+                          ? "text-on-success"
+                          : "text-light-on-error-container"
+                      )}
+                    >
+                      Alt. {item.selected_option}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </article>
         </div>
       </section>
     </div>

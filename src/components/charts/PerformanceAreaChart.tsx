@@ -1,15 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
 import { SegmentedPill } from "@/components/ui/SegmentedPill";
 import type { AnswerRecord } from "@/types/database";
 
@@ -18,8 +9,6 @@ export type ChartRange = "7D" | "30D" | "6M" | "1A" | "Tudo";
 const RANGE_OPTIONS: { value: ChartRange; label: string }[] = [
   { value: "7D", label: "7D" },
   { value: "30D", label: "30D" },
-  { value: "6M", label: "6M" },
-  { value: "1A", label: "1A" },
   { value: "Tudo", label: "Tudo" },
 ];
 
@@ -35,43 +24,55 @@ interface PerformanceAreaChartProps {
   demoFallback?: boolean;
   title?: string;
   subtitle?: string;
+  externalRange?: ChartRange;
+  onRangeChange?: (range: ChartRange) => void;
 }
 
 const DEMO_SERIES: ChartPoint[] = [
-  { label: "Sem 1", accuracy: 58, resolved: 42, correct: 24 },
-  { label: "Sem 2", accuracy: 64, resolved: 65, correct: 42 },
-  { label: "Sem 3", accuracy: 61, resolved: 54, correct: 33 },
-  { label: "Sem 4", accuracy: 72, resolved: 88, correct: 63 },
-  { label: "Sem 5", accuracy: 76, resolved: 95, correct: 72 },
-  { label: "Sem 6", accuracy: 74, resolved: 80, correct: 59 },
-  { label: "Sem 7", accuracy: 83, resolved: 112, correct: 93 },
+  { label: "Sem 1", accuracy: 68, resolved: 42, correct: 29 },
+  { label: "Sem 2", accuracy: 72, resolved: 65, correct: 47 },
+  { label: "Sem 3", accuracy: 77, resolved: 54, correct: 42 },
+  { label: "Sem 4", accuracy: 75, resolved: 88, correct: 66 },
+  { label: "Sem 5", accuracy: 81, resolved: 95, correct: 77 },
+  { label: "Sem 6", accuracy: 85, resolved: 80, correct: 68 },
+  { label: "Sem 7", accuracy: 87, resolved: 112, correct: 97 },
 ];
 
 export function PerformanceAreaChart({
   answers,
   demoFallback = false,
-  title = "Evolução de Acertos",
-  subtitle = "TAXA DE PRECISÃO",
+  title = "Curva semanal de acertos",
+  subtitle = "Evolução ao longo do tempo",
+  externalRange,
+  onRangeChange,
 }: PerformanceAreaChartProps) {
-  const [range, setRange] = useState<ChartRange>("30D");
+  const [internalRange, setInternalRange] = useState<ChartRange>("30D");
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const { series, isDemo, currentAccuracy, totalResolved } = useMemo(() => {
+  const range = externalRange ?? internalRange;
+  const handleRange = (next: ChartRange) => {
+    setInternalRange(next);
+    onRangeChange?.(next);
+  };
+
+  const { series, isDemo, currentAccuracy, hasData } = useMemo(() => {
     if (answers.length === 0) {
       if (demoFallback) {
         return {
           series: DEMO_SERIES,
           isDemo: true,
           currentAccuracy: 83,
-          totalResolved: 536,
+          hasData: true,
         };
       }
       return {
         series: [
+          { label: "Início", accuracy: 0, resolved: 0, correct: 0 },
           { label: "Hoje", accuracy: 0, resolved: 0, correct: 0 },
         ],
         isDemo: false,
         currentAccuracy: 0,
-        totalResolved: 0,
+        hasData: false,
       };
     }
 
@@ -109,7 +110,11 @@ export function PerformanceAreaChart({
 
       const existing = buckets.get(key) ?? {
         label,
-        sortKey: new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(),
+        sortKey: new Date(
+          d.getFullYear(),
+          d.getMonth(),
+          d.getDate()
+        ).getTime(),
         resolved: 0,
         correct: 0,
       };
@@ -120,6 +125,7 @@ export function PerformanceAreaChart({
 
     const sortedPoints = Array.from(buckets.values())
       .sort((a, b) => a.sortKey - b.sortKey)
+      .slice(-10)
       .map((b) => ({
         label: b.label,
         resolved: b.resolved,
@@ -127,7 +133,6 @@ export function PerformanceAreaChart({
         accuracy: Math.round((b.correct / Math.max(1, b.resolved)) * 100),
       }));
 
-    // Se só houver 1 dia de estudo, adiciona ponto base inicial para formar curva suave
     const finalPoints =
       sortedPoints.length === 1
         ? [
@@ -143,123 +148,249 @@ export function PerformanceAreaChart({
       series: finalPoints,
       isDemo: false,
       currentAccuracy: acc,
-      totalResolved: source.length,
+      hasData: true,
     };
   }, [answers, demoFallback, range]);
 
+  // Compute SVG coordinates inside viewBox 800x220
+  const chartGeom = useMemo(() => {
+    const xStart = 64;
+    const xEnd = 756;
+    const yTop = 20;
+    const yBottom = 190;
+    const count = Math.max(2, series.length);
+
+    const coords = series.map((pt, i) => {
+      const x =
+        xStart + (i / Math.max(1, count - 1)) * (xEnd - xStart);
+      const clamped = Math.max(0, Math.min(100, pt.accuracy));
+      const y = yBottom - (clamped / 100) * (yBottom - yTop);
+      return {
+        ...pt,
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
+      };
+    });
+
+    const polylinePoints = coords.map((c) => `${c.x},${c.y}`).join(" ");
+    const firstX = coords[0]?.x ?? xStart;
+    const lastX = coords[coords.length - 1]?.x ?? xEnd;
+    const polygonPoints = `${polylinePoints} ${lastX},${yBottom} ${firstX},${yBottom}`;
+
+    return { coords, polylinePoints, polygonPoints, yBottom };
+  }, [series]);
+
+  const activePoint =
+    hoveredIndex !== null ? chartGeom.coords[hoveredIndex] : null;
+
   return (
-    <div className="rounded-3xl bg-[#09182D] border border-white/[0.11] p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div className="flex items-baseline gap-2.5">
-          <h3 className="text-lg sm:text-xl font-semibold text-white">
-            {title}
-          </h3>
-          <span className="text-xs tracking-wider uppercase text-[#94A3B8]">
+    <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 sm:p-6 flex flex-col gap-4 sm:gap-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span className="font-label text-label-sm uppercase tracking-wider text-light-primary block">
             {subtitle}
           </span>
-          {isDemo && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#0086FF]/15 text-[#92DEFF] border border-[#0086FF]/30">
-              Prévia
-            </span>
+          <div className="flex items-center gap-2">
+            <h2 className="font-title text-title-md sm:text-title-lg text-light-on-surface">
+              {title}
+            </h2>
+            {isDemo && (
+              <span className="px-2 py-0.5 rounded bg-light-surface-container font-label text-label-sm text-light-primary">
+                Prévia
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {!externalRange && (
+            <SegmentedPill
+              size="sm"
+              options={RANGE_OPTIONS}
+              value={range}
+              onChange={handleRange}
+            />
           )}
+          <span className="px-3 py-1 rounded bg-light-surface-container-low font-mono text-mono-md text-light-primary tabular-nums">
+            Média {currentAccuracy}%
+          </span>
         </div>
+      </header>
 
-        <SegmentedPill
-          size="sm"
-          options={RANGE_OPTIONS}
-          value={range}
-          onChange={setRange}
-        />
-      </div>
+      <div className="relative w-full">
+        {activePoint && hasData && (
+          <div className="mb-2 inline-flex items-center gap-2 px-3 py-1 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface tabular-nums">
+            <span className="w-2 h-2 rounded-full bg-light-primary" />
+            <strong>{activePoint.label}:</strong>
+            <span className="text-light-primary font-semibold">
+              {activePoint.accuracy}% de acerto
+            </span>
+            <span className="text-light-on-surface-variant">
+              ({activePoint.correct}/{activePoint.resolved} questões)
+            </span>
+          </div>
+        )}
 
-      <div className="h-[220px] sm:h-[250px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={series}
-            margin={{ top: 12, right: 12, left: -20, bottom: 0 }}
+        <svg
+          viewBox="0 0 800 220"
+          className="w-full h-40 sm:h-52 overflow-visible"
+          role="img"
+          aria-label="Gráfico semanal de acertos"
+        >
+          <line
+            x1="44"
+            y1="20"
+            x2="780"
+            y2="20"
+            stroke="var(--chart-grid)"
+            strokeDasharray="3 3"
+            strokeWidth="1"
+          />
+          <line
+            x1="44"
+            y1="62.5"
+            x2="780"
+            y2="62.5"
+            stroke="var(--chart-grid)"
+            strokeDasharray="3 3"
+            strokeWidth="1"
+          />
+          <line
+            x1="44"
+            y1="105"
+            x2="780"
+            y2="105"
+            stroke="var(--chart-grid)"
+            strokeDasharray="3 3"
+            strokeWidth="1"
+          />
+          <line
+            x1="44"
+            y1="147.5"
+            x2="780"
+            y2="147.5"
+            stroke="var(--chart-grid)"
+            strokeDasharray="3 3"
+            strokeWidth="1"
+          />
+          <line
+            x1="44"
+            y1="190"
+            x2="780"
+            y2="190"
+            stroke="var(--chart-grid)"
+            strokeWidth="1"
+          />
+
+          <text
+            x="0"
+            y="24"
+            fill="var(--chart-axis)"
+            fontFamily="var(--font-source-code), Source Code Pro, monospace"
+            fontSize="11"
           >
-            <defs>
-              <linearGradient id="brandBlueArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#0086FF" stopOpacity={0.42} />
-                <stop offset="95%" stopColor="#0086FF" stopOpacity={0.0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              stroke="rgba(255,255,255,0.06)"
-              vertical={false}
-              strokeDasharray="3 3"
-            />
-            <XAxis
-              dataKey="label"
-              stroke="#94A3B8"
-              fontSize={11}
-              tickLine={false}
-              axisLine={false}
-            />
-            <YAxis
-              domain={[0, 100]}
-              ticks={[0, 25, 50, 75, 100]}
-              tickFormatter={(v) => `${v}%`}
-              stroke="#94A3B8"
-              fontSize={11}
-              tickLine={false}
-              axisLine={false}
-            />
-            <Tooltip
-              content={({ active, payload }) => {
-                if (!active || !payload || payload.length === 0) return null;
-                const pt = payload[0].payload as ChartPoint;
-                return (
-                  <div className="rounded-full bg-[#0F1B31]/95 backdrop-blur-xl border border-white/15 px-4 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.6)] flex items-center gap-2 text-xs">
-                    <span className="w-2 h-2 rounded-full bg-[#0086FF]" />
-                    <span className="font-semibold text-white">
-                      {pt.accuracy}% acerto
-                    </span>
-                    <span className="text-[#94A3B8]">
-                      ({pt.correct}/{pt.resolved} em {pt.label})
-                    </span>
-                  </div>
-                );
-              }}
-            />
-            <Area
-              type="monotone"
-              dataKey="accuracy"
-              stroke="#0086FF"
-              strokeWidth={2.5}
-              fillOpacity={1}
-              fill="url(#brandBlueArea)"
-              activeDot={{
-                r: 5,
-                fill: "#92DEFF",
-                stroke: "#0086FF",
-                strokeWidth: 2,
-              }}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+            100%
+          </text>
+          <text
+            x="8"
+            y="66.5"
+            fill="var(--chart-axis)"
+            fontFamily="var(--font-source-code), Source Code Pro, monospace"
+            fontSize="11"
+          >
+            75%
+          </text>
+          <text
+            x="8"
+            y="109"
+            fill="var(--chart-axis)"
+            fontFamily="var(--font-source-code), Source Code Pro, monospace"
+            fontSize="11"
+          >
+            50%
+          </text>
+          <text
+            x="8"
+            y="151.5"
+            fill="var(--chart-axis)"
+            fontFamily="var(--font-source-code), Source Code Pro, monospace"
+            fontSize="11"
+          >
+            25%
+          </text>
+          <text
+            x="16"
+            y="194"
+            fill="var(--chart-axis)"
+            fontFamily="var(--font-source-code), Source Code Pro, monospace"
+            fontSize="11"
+          >
+            0%
+          </text>
 
-      {/* Rodapé inspirado no card "Apple Inc. $245.00" em 01_layout_noma.jpg */}
-      <div className="mt-4 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-baseline gap-2.5">
-          <span className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-            {currentAccuracy}%
-          </span>
-          <span className="text-xs font-medium text-[#0086FF]">
-            {totalResolved} questões analisadas
-          </span>
-        </div>
+          {hasData && (
+            <>
+              <polygon points={chartGeom.polygonPoints} fill="var(--chart-area)" />
+              <polyline
+                key={`${range}-${series.length}-${currentAccuracy}`}
+                className="anim-line"
+                fill="none"
+                stroke="var(--chart-line)"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={chartGeom.polylinePoints}
+              />
+            </>
+          )}
 
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#020202]/60 border border-white/[0.09] p-1 text-xs">
-          <span className="px-3.5 py-1 rounded-full bg-[#FFFFFF] text-[#020202] font-semibold">
-            Precisão
-          </span>
-          <span className="px-3.5 py-1 rounded-full text-[#94A3B8]">
-            FGV Oficial
-          </span>
-        </div>
+          {chartGeom.coords.map((pt, idx) => {
+            const isLast = idx === chartGeom.coords.length - 1;
+            return (
+              <g
+                key={`${pt.label}-${idx}`}
+                onMouseEnter={() => setHoveredIndex(idx)}
+                onMouseLeave={() => setHoveredIndex(null)}
+                className="cursor-pointer"
+              >
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r="12"
+                  fill="transparent"
+                  aria-hidden="true"
+                />
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={isLast ? 5 : 4}
+                  fill={isLast ? "var(--chart-line)" : "var(--chart-dot-bg)"}
+                  stroke={isLast ? "var(--chart-dot-bg)" : "var(--chart-line)"}
+                  strokeWidth={isLast ? 2 : 2.5}
+                />
+                <text
+                  x={pt.x}
+                  y="212"
+                  textAnchor="middle"
+                  fill={isLast ? "var(--chart-axis-strong)" : "var(--chart-axis)"}
+                  fontFamily="var(--font-instrument), Instrument Sans, sans-serif"
+                  fontWeight={isLast ? "600" : "400"}
+                  fontSize="12"
+                >
+                  {pt.label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+
+        {!hasData && (
+          <p className="mt-2 font-body text-body-md text-light-on-surface-variant text-center">
+            Responda suas primeiras questões para acompanhar sua curva real de
+            precisão ao longo das semanas.
+          </p>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
