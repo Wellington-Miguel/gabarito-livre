@@ -3,7 +3,7 @@ import type { DisciplineStudyPackage } from "@/types/materials";
 
 export type BaseDisciplineStudyPackage = Omit<
   DisciplineStudyPackage,
-  "applicableBancas" | "applicableCareers" | "bancaAngles"
+  "applicableBancas" | "applicableCareers" | "bancaAngles" | "subtopics"
 >;
 
 export const DEEP_DISCIPLINE_PACKAGES: BaseDisciplineStudyPackage[] = [

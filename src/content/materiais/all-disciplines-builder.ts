@@ -6,8 +6,11 @@ import type {
   DisciplineStudyPackage,
   EssentialTopicItem,
   HighlightedLawArticle,
+  LearningStage,
   MindMapNode,
   OpenSourceResource,
+  StudySubtopic,
+  SummarySection,
 } from "@/types/materials";
 import {
   DEEP_DISCIPLINE_PACKAGES,
@@ -558,6 +561,140 @@ function inferMultiBancaAndCareers(
   };
 }
 
+function inferStage(index: number, total: number): LearningStage {
+  if (index === 0) return "base";
+  if (index >= Math.max(2, total - 1)) return "avancado";
+  return "intermediario";
+}
+
+function buildSubtopicsForPackage(
+  base: Omit<DisciplineStudyPackage, "subtopics">
+): StudySubtopic[] {
+  const total = base.essentialTopics.length;
+  const branches = base.mindMap.children ?? [];
+
+  return base.essentialTopics.map((topic, idx) => {
+    const kw = (topic.keyword || "").toLowerCase();
+    const titleWords = topic.title
+      .toLowerCase()
+      .split(/[^a-záéíóúâêôãõç0-9]+/i)
+      .filter((w) => w.length >= 4);
+
+    // 1. Seleciona seções de resumo mais relevantes para este subtópico
+    const matchedSections: SummarySection[] = base.summarySections.filter(
+      (sec) => {
+        const hay = `${sec.heading} ${sec.bullets.join(" ")}`.toLowerCase();
+        if (kw && hay.includes(kw)) return true;
+        return titleWords.some((w) => hay.includes(w));
+      }
+    );
+
+    const studyNotes: SummarySection[] = [
+      {
+        heading: `Fundamentos de ${topic.title}`,
+        bullets: [
+          topic.summary,
+          `Relevância em prova: ${topic.weightLabel}.`,
+          ...(matchedSections.length > 0
+            ? matchedSections[0].bullets.slice(0, 3)
+            : [
+                `Foque nos conceitos estruturantes e exceções expressas de ${topic.title} dentro de ${base.discipline}.`,
+                `Compare como diferentes bancas cobram este subtópico: ${base.fgvAngle}`,
+              ]),
+        ],
+        highlightBox:
+          matchedSections[0]?.highlightBox ?? {
+            title: "Ponto de Atenção em Prova",
+            content: `Ao resolver questões sobre ${topic.title}, verifique se a alternativa troca regra geral por exceção ou altera prazos/conceitos-chave.`,
+            tone: idx === 0 ? "blue" : idx === total - 1 ? "amber" : "emerald",
+          },
+      },
+    ];
+
+    if (matchedSections.length > 1) {
+      studyNotes.push(matchedSections[1]);
+    }
+
+    // 2. Seleciona ramo correspondente do Mapa Mental (ou cria árvore focada no subtópico)
+    const matchedBranch =
+      branches.find((b) => {
+        const bText = `${b.label} ${(b.children ?? []).map((c) => c.label).join(" ")}`.toLowerCase();
+        if (kw && bText.includes(kw)) return true;
+        return titleWords.some((w) => bText.includes(w));
+      }) ?? branches[idx % Math.max(1, branches.length)];
+
+    const subtopicMindMap: MindMapNode = {
+      id: `${base.slug}-sub-${idx + 1}-map`,
+      label: topic.title,
+      badge: topic.weightLabel,
+      tone: idx === 0 ? "blue" : idx === total - 1 ? "amber" : "emerald",
+      practiceKeyword: topic.keyword || undefined,
+      children: matchedBranch
+        ? [
+            {
+              ...matchedBranch,
+              id: `${base.slug}-sub-${idx + 1}-b1`,
+              children: matchedBranch.children ?? [
+                {
+                  id: `${base.slug}-sub-${idx + 1}-l1`,
+                  label: topic.summary,
+                  practiceKeyword: topic.keyword || undefined,
+                },
+              ],
+            },
+          ]
+        : [
+            {
+              id: `${base.slug}-sub-${idx + 1}-b1`,
+              label: "Eixo Central do Subtópico",
+              tone: "blue",
+              practiceKeyword: topic.keyword || undefined,
+              children: [
+                {
+                  id: `${base.slug}-sub-${idx + 1}-l1`,
+                  label: topic.summary,
+                },
+              ],
+            },
+          ],
+    };
+
+    // 3. Seleciona normas/leis grifadas vinculadas a este subtópico
+    const matchedLaws = base.highlightedLaws.filter((law) => {
+      const hay = `${law.title} ${law.diploma} ${law.rawText} ${law.practiceKeyword}`.toLowerCase();
+      if (kw && hay.includes(kw)) return true;
+      return titleWords.some((w) => hay.includes(w));
+    });
+
+    const subtopicLaws =
+      matchedLaws.length > 0 ? matchedLaws : base.highlightedLaws.slice(0, 1);
+
+    // 4. Checklist objetivo do subtópico
+    const checklist = [
+      `Compreender os conceitos centrais: ${topic.summary}`,
+      subtopicLaws[0]
+        ? `Revisar ${subtopicLaws[0].articleRef} (${subtopicLaws[0].diploma}) com grifos ativos.`
+        : `Revisar as definições oficiais nas fontes abertas abaixo.`,
+      `Resolver uma bateria focada de questões sobre "${topic.title}".`,
+    ];
+
+    return {
+      id: `${base.slug}-sub-${idx + 1}`,
+      order: idx + 1,
+      stage: inferStage(idx, total),
+      title: topic.title,
+      weightLabel: topic.weightLabel,
+      summary: topic.summary,
+      practiceKeyword: topic.keyword,
+      studyNotes,
+      mindMap: subtopicMindMap,
+      highlightedLaws: subtopicLaws,
+      openSources: base.openSources,
+      checklist,
+    };
+  });
+}
+
 function buildStructuredPackage(meta: DisciplineMeta): DisciplineStudyPackage {
   const slug = disciplineToSlug(meta.name);
   const custom = SPECIFIC_BLUEPRINTS[meta.name];
@@ -715,7 +852,7 @@ function buildStructuredPackage(meta: DisciplineMeta): DisciplineStudyPackage {
       }))
     : getClusterDefaultSources(cluster, meta.name);
 
-  return {
+  const basePkg: Omit<DisciplineStudyPackage, "subtopics"> = {
     slug,
     discipline: meta.name,
     module: meta.module,
@@ -757,6 +894,11 @@ function buildStructuredPackage(meta: DisciplineMeta): DisciplineStudyPackage {
       `Resolver uma bateria mínima de 15 a 20 questões reais de ${meta.name} em /questoes e transformar cada erro em Flashcard SRS.`,
     ],
   };
+
+  return {
+    ...basePkg,
+    subtopics: buildSubtopicsForPackage(basePkg),
+  };
 }
 
 const deepMap = new Map<string, BaseDisciplineStudyPackage>(
@@ -764,15 +906,19 @@ const deepMap = new Map<string, BaseDisciplineStudyPackage>(
 );
 
 /**
- * Catálogo Completo das 61 Disciplinas Canônicas (100% cobertas e multi-banca / multi-carreira)
+ * Catálogo Completo das 61 Disciplinas Canônicas (100% cobertas com trilha gradual de subtópicos)
  */
 export const ALL_STUDY_PACKAGES: DisciplineStudyPackage[] =
   CANONICAL_DISCIPLINES.map((meta) => {
     const deep = deepMap.get(meta.name);
     if (deep) {
-      return {
+      const baseDeep: Omit<DisciplineStudyPackage, "subtopics"> = {
         ...deep,
         ...inferMultiBancaAndCareers(deep.discipline, deep.cluster, deep.fgvAngle),
+      };
+      return {
+        ...baseDeep,
+        subtopics: buildSubtopicsForPackage(baseDeep),
       };
     }
     return buildStructuredPackage(meta);

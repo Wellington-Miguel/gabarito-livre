@@ -74,6 +74,23 @@ export interface EssentialTopicItem {
   keyword: string;
 }
 
+export type LearningStage = "base" | "intermediario" | "avancado";
+
+export interface StudySubtopic {
+  id: string;
+  order: number;
+  stage: LearningStage;
+  title: string;
+  weightLabel: string;
+  summary: string;
+  practiceKeyword: string;
+  studyNotes: SummarySection[];
+  mindMap: MindMapNode;
+  highlightedLaws: HighlightedLawArticle[];
+  openSources: OpenSourceResource[];
+  checklist: string[];
+}
+
 export interface DisciplineStudyPackage {
   slug: string;
   /** Nome exato em CANONICAL_DISCIPLINES */
@@ -91,6 +108,8 @@ export interface DisciplineStudyPackage {
   bancaAngles: Partial<Record<BancaSlug, string>>;
   /** Resumo legado / destaque rápido */
   fgvAngle: string;
+  /** Trilha gradual de subtópicos (Subtópico -> Materiais de Apoio -> Questões) */
+  subtopics: StudySubtopic[];
   essentialTopics: EssentialTopicItem[];
   summarySections: SummarySection[];
   mindMap: MindMapNode;

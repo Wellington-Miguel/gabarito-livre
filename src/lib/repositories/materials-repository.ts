@@ -306,6 +306,7 @@ export class MaterialsRepository {
           applicableCareers: localPkg?.applicableCareers ?? ["geral"],
           bancaAngles: localPkg?.bancaAngles ?? {},
           fgvAngle: String(d.fgv_angle ?? localPkg?.fgvAngle ?? ""),
+          subtopics: localPkg?.subtopics ?? [],
           essentialTopics: Array.isArray(d.essential_topics) && d.essential_topics.length > 0
             ? (d.essential_topics as DisciplineStudyPackage["essentialTopics"])
             : (localPkg?.essentialTopics ?? []),
