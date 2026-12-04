@@ -13,6 +13,7 @@ import {
   Settings2,
   Sparkles,
   ChevronRight,
+  Target,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
@@ -105,8 +106,14 @@ export default function HomePage() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/questoes">
+              <Link href="/bancas">
                 <PillButton variant="primary" size="lg">
+                  <Target className="w-4 h-4" />
+                  Banca em Foco
+                </PillButton>
+              </Link>
+              <Link href="/questoes">
+                <PillButton variant="outline" size="lg">
                   Explorar Questões
                 </PillButton>
               </Link>
@@ -226,6 +233,11 @@ export default function HomePage() {
             {/* Centro Visual + Dock Circular de Vidro (Desktop >= 1024px) */}
             <div className="hidden lg:flex lg:col-span-3 flex-col items-end justify-center pr-2">
               <div className="flex flex-col gap-3">
+                <Link href="/bancas" title="Banca em Foco">
+                  <PillButton variant="circle" aria-label="Banca em Foco">
+                    <Target className="w-4 h-4" />
+                  </PillButton>
+                </Link>
                 <Link href="/questoes" title="Explorador de Questões">
                   <PillButton variant="circle" aria-label="Explorador de Questões">
                     <BookOpen className="w-4 h-4" />
@@ -445,14 +457,14 @@ export default function HomePage() {
               </p>
 
               <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="rounded-2xl bg-[#09182D] bg-hatch-subtle border border-white/[0.08] p-4">
+                <div className="rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/[0.11] p-4">
                   <Clock className="w-4 h-4 text-[#0086FF] mb-2" />
                   <p className="text-lg font-semibold text-white">1.499</p>
                   <p className="text-xs text-[#94A3B8]">
                     Cadernos reais com cronômetro
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#09182D] bg-hatch-subtle border border-white/[0.08] p-4">
+                <div className="rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/[0.11] p-4">
                   <BookOpen className="w-4 h-4 text-[#0086FF] mb-2" />
                   <p className="text-lg font-semibold text-white">5.511</p>
                   <p className="text-xs text-[#94A3B8]">
@@ -493,26 +505,28 @@ export default function HomePage() {
               <Link
                 key={disc.name}
                 href={`/questoes?discipline=${encodeURIComponent(disc.name)}`}
+                className="group"
               >
                 <GlassCard
-                  variant="glass"
+                  variant="frosted"
                   interactive
-                  hatch
-                  className="p-4 h-full flex flex-col justify-between gap-3"
+                  className="p-5 h-full flex flex-col justify-between gap-4"
                 >
                   <div>
-                    <span className="text-[11px] text-[#94A3B8]">
+                    <span className="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.07] text-[#94A3B8] border border-white/[0.09]">
                       {disc.module}
                     </span>
-                    <h4 className="text-sm font-semibold text-white mt-1 line-clamp-2">
+                    <h4 className="text-[15px] font-semibold text-white mt-2.5 line-clamp-2 group-hover:text-[#92DEFF] transition-colors">
                       {disc.name}
                     </h4>
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.07]">
-                    <span className="text-xs font-medium text-[#92DEFF]">
+                  <div className="flex items-center justify-between pt-3 border-t border-white/[0.09]">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white text-[#0066CC] text-xs font-semibold shadow-sm">
                       {formatNumber(disc.count)} aparições
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#0086FF]" />
+                    <span className="w-7 h-7 rounded-full bg-white/[0.07] group-hover:bg-[#0086FF] flex items-center justify-center text-[#0086FF] group-hover:text-white transition-colors">
+                      <ArrowUpRight className="w-4 h-4" />
+                    </span>
                   </div>
                 </GlassCard>
               </Link>

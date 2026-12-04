@@ -8,7 +8,7 @@ import {
   FileCheck2,
   BarChart3,
   Home,
-  User,
+  Target,
   Cloud,
   HardDrive,
   LogOut,
@@ -27,10 +27,11 @@ import {
 } from "@/lib/supabase/client";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Início", icon: Home },
-  { href: "/questoes", label: "Questões", icon: BookOpen },
-  { href: "/provas", label: "Provas & Simulados", icon: FileCheck2 },
-  { href: "/desempenho", label: "Desempenho", icon: BarChart3 },
+  { href: "/", label: "Início", mobileLabel: "Início", icon: Home },
+  { href: "/bancas", label: "Banca em Foco", mobileLabel: "Bancas", icon: Target },
+  { href: "/questoes", label: "Questões", mobileLabel: "Questões", icon: BookOpen },
+  { href: "/provas", label: "Provas & Simulados", mobileLabel: "Simulados", icon: FileCheck2 },
+  { href: "/desempenho", label: "Desempenho", mobileLabel: "Evolução", icon: BarChart3 },
 ];
 
 export function Navigation() {
@@ -263,25 +264,11 @@ export function Navigation() {
               >
                 <Icon className="w-5 h-5" />
                 <span className="text-[10px] font-medium mt-0.5 truncate max-w-full px-1">
-                  {item.href === "/provas" ? "Simulados" : item.label}
+                  {item.mobileLabel}
                 </span>
               </Link>
             );
           })}
-          <Link
-            href="/login"
-            className={cn(
-              "flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors",
-              pathname.startsWith("/login")
-                ? "text-[#0086FF]"
-                : "text-[#94A3B8] hover:text-white"
-            )}
-          >
-            <User className="w-5 h-5" />
-            <span className="text-[10px] font-medium mt-0.5">
-              {user ? "Conta" : "Entrar"}
-            </span>
-          </Link>
         </div>
       </nav>
     </>

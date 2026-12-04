@@ -73,6 +73,7 @@ function QuestoesExplorerContent() {
     year: searchParams.get("year") ?? "",
     uf: searchParams.get("uf") ?? "",
     level: searchParams.get("level") ?? "",
+    cargoQuery: searchParams.get("cargo") ?? "",
     keyword: searchParams.get("q") ?? "",
   }));
 

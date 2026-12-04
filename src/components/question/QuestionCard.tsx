@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  Brain,
   CheckCircle2,
   ExternalLink,
   Scissors,
@@ -16,6 +17,7 @@ import { BaseTextAccordion } from "./BaseTextAccordion";
 import { QuestionImageFrame } from "./QuestionImageFrame";
 import { ReadingComfortToggle } from "./ReadingComfortToggle";
 import { cn } from "@/lib/utils";
+import { BancaStudyRepository } from "@/lib/repositories/banca-study-repository";
 import { useStudy } from "@/providers/study-provider";
 import type { QuestionRow, QuestionExamAppearance } from "@/types/database";
 
@@ -62,6 +64,7 @@ export function QuestionCard({
   const [submittedOption, setSubmittedOption] = useState<string | null>(null);
   const [eliminated, setEliminated] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [savedAsFlashcard, setSavedAsFlashcard] = useState(false);
 
   useEffect(() => {
     if (simSelectedOption !== undefined) {
@@ -154,6 +157,36 @@ export function QuestionCard({
     setSubmittedOption(null);
     setSelected(null);
     setEliminated({});
+  };
+
+  const handleSaveErrorFlashcard = async () => {
+    if (savedAsFlashcard) return;
+    const officialText =
+      sortedAlternatives.find(([l]) => l.toUpperCase() === officialAnswer)?.[1] ??
+      officialAnswer;
+    const shortStatement =
+      question.statement.length > 340
+        ? `${question.statement.slice(0, 340).trim()}...`
+        : question.statement.trim();
+
+    await BancaStudyRepository.addCustomFlashcard("fgv", {
+      discipline: question.discipline,
+      subtopic: resolvedContext?.cargo_title
+        ? `${resolvedContext.year ?? "FGV"} • ${resolvedContext.cargo_title}`
+        : `Questão #${question.question_hash.slice(0, 8)}`,
+      careerTags: ["policial", "geral"],
+      front: shortStatement,
+      back: `Gabarito Oficial FGV (${officialAnswer}): ${officialText}`,
+      sourceQuestionHash: question.question_hash,
+    });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("gabarito_banca_study_updated", {
+          detail: { banca: "fgv" },
+        })
+      );
+    }
+    setSavedAsFlashcard(true);
   };
 
   return (
@@ -415,15 +448,28 @@ export function QuestionCard({
                 )}
               </div>
 
-              <PillButton
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleRetry}
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Refazer
-              </PillButton>
+              <div className="flex flex-wrap items-center gap-2">
+                <PillButton
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void handleSaveErrorFlashcard()}
+                  disabled={savedAsFlashcard}
+                >
+                  <Brain className="w-3.5 h-3.5 text-[#0086FF]" />
+                  {savedAsFlashcard ? "Salvo em Flashcards!" : "+ Virar Flashcard"}
+                </PillButton>
+
+                <PillButton
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRetry}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Refazer
+                </PillButton>
+              </div>
             </>
           )}
         </div>

@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate:banca": "node scripts/generate-banca-ollama.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
