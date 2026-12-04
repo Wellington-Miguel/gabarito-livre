@@ -15,6 +15,7 @@ import { PillButton } from "@/components/ui/PillButton";
 import { SegmentedPill } from "@/components/ui/SegmentedPill";
 import {
   getSupabaseBrowserClient,
+  getSupabaseConfig,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
 import { AnswerRepository } from "@/lib/repositories/answer-repository";
@@ -92,11 +93,34 @@ function LoginContent() {
 
   const handleGoogleOAuth = async () => {
     setErrorMsg(null);
+    setSuccessMsg(null);
     if (!isSupabaseConfigured()) {
       setErrorMsg(
         "Configure primeiro sua NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY para usar o Google OAuth."
       );
       return;
+    }
+
+    // Verifica antes do redirecionamento se o provedor Google está ativo no painel do Supabase
+    try {
+      const cfg = getSupabaseConfig();
+      const settingsRes = await fetch(
+        `${cfg.url.replace(/\/+$/, "")}/auth/v1/settings`,
+        { headers: { apikey: cfg.publishableKey } }
+      );
+      if (settingsRes.ok) {
+        const settings = (await settingsRes.json()) as {
+          external?: { google?: boolean };
+        };
+        if (settings.external && settings.external.google === false) {
+          setErrorMsg(
+            "O login com Google ainda não foi ativado no painel do Supabase (Authentication → Providers → Google). Use E-mail e Senha acima ou ative o provedor Google no Supabase."
+          );
+          return;
+        }
+      }
+    } catch {
+      // Prossegue para o fluxo padrão caso não consiga consultar settings
     }
 
     const supabase = getSupabaseBrowserClient();
