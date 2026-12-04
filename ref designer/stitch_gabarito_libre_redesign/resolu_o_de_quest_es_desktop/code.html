@@ -1,0 +1,378 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Questões — GabaritoLivre</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#14532D',
+        'on-success-container': '#DCFCE7',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FEF3C7',
+        'light-primary': '#005CE6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0066FF',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#0284C7',
+        'light-on-secondary': '#131313',
+        'light-secondary-container': '#E0F2FE',
+        'light-on-secondary-container': '#0C4A6E',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'dark-primary': '#38BDF8',
+        'dark-on-primary': '#04162B',
+        'dark-primary-container': '#0066FF',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#7DD3FC',
+        'dark-on-secondary': '#04162B',
+        'dark-secondary-container': '#0C4A6E',
+        'dark-on-secondary-container': '#E0F2FE',
+        'dark-error': '#F87171',
+        'dark-on-error': '#450A0A',
+        'dark-error-container': '#7F1D1D',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#040D1A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#040D1A',
+        'dark-surface-dim': '#020813',
+        'dark-surface-bright': '#132642',
+        'dark-surface-container-lowest': '#020813',
+        'dark-surface-container-low': '#091526',
+        'dark-surface-container': '#0F1E33',
+        'dark-surface-container-high': '#162A45',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#1E293B',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '300ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .hero-grid-bg {
+      background-color: #061A40;
+      background-image:
+        radial-gradient(circle at 80% 25%, rgba(0, 102, 255, 0.35), transparent 55%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-up { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .anim-d1 { animation-delay: 0.08s; }
+    .anim-d2 { animation-delay: 0.16s; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-up { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared Light Top Navbar -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-[1200px] mx-auto px-8 h-16 flex items-center justify-between gap-6">
+      <a href="../inicio-desktop/InicioDesktop.html" class="flex items-center gap-2 shrink-0 transition-transform duration-state-change hover:scale-[1.02]">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 1L14.6 7.4L21.5 6.2L17.4 11.8L22.5 16.5L15.6 17.1L15 23L10.8 18.2L4.5 20.5L6.8 14.1L1.5 10.5L7.9 8.6L6.8 2L12 1Z" fill="#005CE6"></path>
+        </svg>
+        <span class="font-headline text-title-lg text-light-on-surface tracking-tight">Gabarito<span class="font-normal text-light-primary">Livre</span></span>
+      </a>
+
+      <nav aria-label="Navegação principal" class="flex items-center gap-1">
+        <a href="../inicio-desktop/InicioDesktop.html" class="px-3.5 py-1.5 rounded text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">Início</a>
+        <a href="../questoes-desktop/QuestoesDesktop.html" aria-current="page" class="px-3.5 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Questões</a>
+        <a href="../provas-desktop/ProvasDesktop.html" class="px-3.5 py-1.5 rounded text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">Provas &amp; Simulados</a>
+        <a href="../desempenho-desktop/DesempenhoDesktop.html" class="px-3.5 py-1.5 rounded text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">Desempenho</a>
+      </nav>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface-variant tabular-nums">
+          <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">devices</span>
+          Local: 142
+        </span>
+        <a href="#entrar" class="px-3 py-1.5 font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">Entrar</a>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-[0.98] transition-transform duration-state-change">
+          <span data-design-text-token="label-lg">Criar conta</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col">
+
+    <!-- Deep Cobalt Hero Band -->
+    <section class="hero-grid-bg text-dark-on-surface py-10">
+      <div class="max-w-[1200px] mx-auto px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 flex flex-col gap-3">
+          <span class="anim-up font-label text-label-sm text-dark-secondary uppercase tracking-wider">Banco de questões • FGV</span>
+          <h1 class="anim-up anim-d1 font-display text-display-lg text-dark-on-surface text-balance">
+            Encontre a próxima <span class="text-dark-secondary">questão que faz diferença.</span>
+          </h1>
+          <p class="anim-up anim-d2 font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+            Refine sua busca por disciplina, prova e perfil do concurso com gabarito auditado e comentário.
+          </p>
+        </div>
+
+        <div class="anim-up anim-d2 lg:col-span-4 border-l-2 border-dark-secondary pl-6 flex flex-col gap-1">
+          <span class="font-display text-headline-lg text-dark-on-surface tabular-nums">58.336</span>
+          <p class="font-body text-body-md text-dark-on-surface-variant">questões únicas com filtros combináveis e progresso salvo neste dispositivo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Busca Avançada (Qconcursos Style) -->
+    <section class="bg-light-surface-container-low py-10 border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-8 flex flex-col gap-5">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-primary">Busca Avançada</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Monte seu recorte de estudo.</h2>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant">Combine os critérios para chegar às questões mais relevantes.</p>
+        </div>
+
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Disciplina • 61 opções</span>
+              <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+                <option selected>Língua Portuguesa</option>
+                <option>Todas as disciplinas</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Ano da prova</span>
+              <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+                <option selected>2024–2026</option>
+                <option>Todos os anos</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Escolaridade</span>
+              <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+                <option selected>Todas</option>
+                <option>Superior</option>
+                <option>Médio</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Cargo</span>
+              <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+                <option selected>Todos os cargos</option>
+                <option>Escrevente Técnico</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Órgão</span>
+              <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+                <option selected>TJ-SP</option>
+                <option>Todos os órgãos</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="pt-4 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <p class="font-body text-body-md text-light-on-surface-variant">Questões objetivas com gabaritos auditados.</p>
+            <div class="flex items-center gap-2.5">
+              <button type="button" class="px-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">Limpar filtros</button>
+              <button type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-[0.98] transition-transform duration-state-change">
+                <span>Aplicar filtros</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section: Interactive Question Solver on Clean White Surface -->
+    <section class="bg-light-surface-container-lowest py-12">
+      <div class="max-w-4xl mx-auto px-8">
+        <article class="anim-up bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-8 flex flex-col gap-6">
+          <header class="flex items-center justify-between gap-4 pb-4 border-b border-light-outline-variant">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-md text-light-primary font-semibold">#Q48291</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant">FGV • TJ-SP (Escrevente Técnico) • 2024 • Questão 4 de 20</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" aria-label="Salvar questão" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_border</span>
+              </button>
+              <button type="button" aria-label="Reportar gabarito" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-5 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-light-primary">Texto-base • Crônica</span>
+            <p class="font-body text-body-md text-light-on-surface max-w-prose text-pretty">
+              “A leitura atenta de um processo exige mais do que pressa: demanda o cuidado de quem distingue o essencial do acessório, sem perder de vista as garantias que sustentam a decisão justa.”
+            </p>
+          </div>
+
+          <p class="font-body text-body-lg text-light-on-surface max-w-prose text-pretty">
+            Assinale a alternativa em que a reescrita do trecho destacado mantém a correção gramatical, o emprego adequado da crase e o sentido original do texto-base.
+          </p>
+
+          <div class="flex flex-col gap-2.5" role="radiogroup" aria-label="Alternativas da questão">
+            <button type="button" class="text-left bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex items-start gap-3 hover:-translate-y-0.5 hover:border-light-primary transition-transform duration-state-change">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-surface-container text-light-primary font-mono text-mono-md shrink-0">A</span>
+              <span class="font-body text-body-md text-light-on-surface">A leitura atenta de um processo exige mais do que pressa, pois demanda à quem lê distinguir o essencial do acessório.</span>
+            </button>
+
+            <button type="button" class="text-left bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex items-start gap-3 hover:-translate-y-0.5 hover:border-light-primary transition-transform duration-state-change">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-surface-container text-light-primary font-mono text-mono-md shrink-0">B</span>
+              <span class="font-body text-body-md text-light-on-surface">Ler atentamente um processo requer mais do que pressa: implica em distinguir o essencial do acessório sem esquecer às garantias.</span>
+            </button>
+
+            <button type="button" class="text-left bg-on-success-container border border-success rounded p-4 flex items-start justify-between gap-3">
+              <span class="flex items-start gap-3">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-success text-on-success font-mono text-mono-md shrink-0">C</span>
+                <span class="font-body text-body-md text-on-success font-medium">A leitura cuidadosa de um processo requer mais que pressa: exige discernir o essencial do acessório, preservando as garantias da decisão justa.</span>
+              </span>
+              <span class="material-symbols-outlined text-[20px] text-on-success shrink-0" aria-hidden="true">check_circle</span>
+            </button>
+
+            <button type="button" class="text-left bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex items-start gap-3 hover:-translate-y-0.5 hover:border-light-primary transition-transform duration-state-change">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-surface-container text-light-primary font-mono text-mono-md shrink-0">D</span>
+              <span class="font-body text-body-md text-light-on-surface">A leitura atenta do processo demanda mais que pressa, visando à distinguir o essencial do acessório com vista às garantias.</span>
+            </button>
+
+            <button type="button" class="text-left bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex items-start gap-3 hover:-translate-y-0.5 hover:border-light-primary transition-transform duration-state-change">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-surface-container text-light-primary font-mono text-mono-md shrink-0">E</span>
+              <span class="font-body text-body-md text-light-on-surface">Ler com atenção um processo exige mais do que pressa, onde se deve separar o essencial do acessório para manter as garantias.</span>
+            </button>
+          </div>
+
+          <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-4 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-lg text-on-success flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+                Gabarito oficial: C • Você acertou
+              </span>
+              <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">74% de acerto</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Na alternativa C, “discernir” mantém o sentido de “distinguir”, e “preservando as garantias” evita erros de crase diante de pronomes (A) ou infinitivos (D).
+            </p>
+          </div>
+
+          <footer class="pt-4 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span>Anterior</span>
+            </button>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-mono-md text-light-on-surface-variant px-2.5 py-1 rounded bg-light-surface-container-low border border-light-outline-variant">Atalho: →</span>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container active:scale-[0.98] transition-transform duration-state-change shrink-0">
+                <span>Próxima questão</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest">
+    <div class="max-w-[1200px] mx-auto px-8 py-6 flex items-center justify-between gap-4">
+      <div>
+        <p class="font-label text-label-lg text-light-on-surface">Gabarito Livre</p>
+        <p class="font-label text-label-sm text-light-on-surface-variant">Estudo gratuito para concursos.</p>
+      </div>
+      <div class="flex items-center gap-6 font-label text-label-sm text-light-on-surface-variant">
+        <a href="#contato" class="hover:text-light-on-surface">Contato</a>
+        <a href="#privacidade" class="hover:text-light-on-surface">Privacidade</a>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>
