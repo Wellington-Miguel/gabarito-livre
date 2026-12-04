@@ -13,6 +13,7 @@ import {
   Settings2,
   Sparkles,
   ChevronRight,
+  Library,
   Target,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -106,9 +107,15 @@ export default function HomePage() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/bancas">
+              <Link href="/materiais">
                 <PillButton variant="primary" size="lg">
-                  <Target className="w-4 h-4" />
+                  <Library className="w-4 h-4" />
+                  Material de Apoio
+                </PillButton>
+              </Link>
+              <Link href="/bancas">
+                <PillButton variant="outline" size="lg">
+                  <Target className="w-4 h-4 text-[#0086FF]" />
                   Banca em Foco
                 </PillButton>
               </Link>

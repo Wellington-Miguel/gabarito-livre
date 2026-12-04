@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Eye,
   Layers,
+  Library,
   Plus,
   RotateCcw,
   Sparkles,
@@ -23,7 +24,7 @@ import {
   computeNextSrsReview,
   isCardDue,
 } from "@/lib/repositories/banca-study-repository";
-import { cn } from "@/lib/utils";
+import { cn, getMaterialHref } from "@/lib/utils";
 import type {
   BancaFlashcard,
   FlashcardKind,
@@ -511,6 +512,15 @@ export function FlashcardsArena({
                 <PillButton variant="primary" size="md" className="w-full">
                   <span>Treinar Questões deste Tema</span>
                   <ArrowUpRight className="w-4 h-4" />
+                </PillButton>
+              </Link>
+              <Link
+                href={getMaterialHref(activeCard.discipline)}
+                className="block pt-1"
+              >
+                <PillButton variant="outline" size="md" className="w-full">
+                  <Library className="w-4 h-4 text-[#10B981]" />
+                  <span>Material, Mapa & Lei Grifada</span>
                 </PillButton>
               </Link>
             </GlassCard>

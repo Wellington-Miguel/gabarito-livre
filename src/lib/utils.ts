@@ -43,3 +43,17 @@ export function getQuestionTypeLabel(qType: string): string {
       return qType;
   }
 }
+
+export function disciplineToSlug(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function getMaterialHref(discipline: string, tab?: string): string {
+  const slug = disciplineToSlug(discipline);
+  return tab ? `/materiais/${slug}?tab=${encodeURIComponent(tab)}` : `/materiais/${slug}`;
+}

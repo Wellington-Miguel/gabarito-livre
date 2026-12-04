@@ -8,6 +8,7 @@ import {
   FileCheck2,
   BarChart3,
   Home,
+  Library,
   Target,
   Cloud,
   HardDrive,
@@ -28,6 +29,7 @@ import {
 
 const NAV_ITEMS = [
   { href: "/", label: "Início", mobileLabel: "Início", icon: Home },
+  { href: "/materiais", label: "Materiais", mobileLabel: "Materiais", icon: Library },
   { href: "/bancas", label: "Banca em Foco", mobileLabel: "Bancas", icon: Target },
   { href: "/questoes", label: "Questões", mobileLabel: "Questões", icon: BookOpen },
   { href: "/provas", label: "Provas & Simulados", mobileLabel: "Simulados", icon: FileCheck2 },
@@ -246,7 +248,7 @@ export function Navigation() {
 
       {/* Mobile Bottom Glass Bar (< 768px) */}
       <nav className="fixed bottom-0 inset-x-0 z-40 md:hidden backdrop-blur-xl bg-[#020202]/85 border-t border-white/[0.10] px-2 py-1.5 safe-area-pb">
-        <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
+        <div className="grid grid-cols-6 gap-0.5 max-w-md mx-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =

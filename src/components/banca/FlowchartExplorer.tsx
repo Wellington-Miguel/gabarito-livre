@@ -10,12 +10,13 @@ import {
   ChevronRight,
   Clock,
   GitBranch,
+  Library,
   RotateCcw,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
 import { SegmentedPill } from "@/components/ui/SegmentedPill";
-import { cn } from "@/lib/utils";
+import { cn, getMaterialHref } from "@/lib/utils";
 import type { BancaFlowchart } from "@/types/banca";
 
 interface FlowchartExplorerProps {
@@ -278,20 +279,29 @@ export function FlowchartExplorer({
                       </PillButton>
                     </div>
 
-                    <Link
-                      href={`/questoes?discipline=${encodeURIComponent(
-                        activeFlow.discipline
-                      )}${
-                        currentNode.practiceKeyword
-                          ? `&q=${encodeURIComponent(currentNode.practiceKeyword)}`
-                          : ""
-                      }`}
-                    >
-                      <PillButton variant="primary" size="md">
-                        <span>Resolver Questões deste Ramo</span>
-                        <ArrowUpRight className="w-4 h-4" />
-                      </PillButton>
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={getMaterialHref(activeFlow.discipline)}>
+                        <PillButton variant="outline" size="md">
+                          <Library className="w-4 h-4 text-[#10B981]" />
+                          <span>Material & Mapa</span>
+                        </PillButton>
+                      </Link>
+
+                      <Link
+                        href={`/questoes?discipline=${encodeURIComponent(
+                          activeFlow.discipline
+                        )}${
+                          currentNode.practiceKeyword
+                            ? `&q=${encodeURIComponent(currentNode.practiceKeyword)}`
+                            : ""
+                        }`}
+                      >
+                        <PillButton variant="primary" size="md">
+                          <span>Resolver Questões deste Ramo</span>
+                          <ArrowUpRight className="w-4 h-4" />
+                        </PillButton>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               )}

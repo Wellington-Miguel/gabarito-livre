@@ -8,6 +8,7 @@ import {
   Brain,
   CheckCircle2,
   Flame,
+  Library,
   Shield,
   Target,
   Zap,
@@ -15,7 +16,7 @@ import {
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
 import { FGV_POLICE_DISCIPLINES } from "@/content/bancas/catalog";
-import { cn } from "@/lib/utils";
+import { cn, getMaterialHref } from "@/lib/utils";
 import type { AnswerRecord } from "@/types/database";
 
 interface PoliceRadarPanelProps {
@@ -263,7 +264,15 @@ export function PoliceRadarPanel({
               </div>
 
               <div className="pt-3 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={getMaterialHref(item.discipline)}
+                    className="text-xs text-[#10B981] hover:text-white inline-flex items-center gap-1"
+                  >
+                    <Library className="w-3.5 h-3.5" />
+                    Material & Mapa
+                  </Link>
+                  <span className="text-white/20">•</span>
                   <button
                     type="button"
                     onClick={() => onJumpToFlashcards(item.discipline)}

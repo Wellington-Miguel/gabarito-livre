@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
+  BookMarked,
   BookOpen,
   Brain,
   CheckCircle2,
   Download,
   GitBranch,
+  Library,
   Lightbulb,
   Shield,
   Swords,
@@ -26,6 +28,7 @@ import { TipsDictionaryPanel } from "@/components/banca/TipsDictionaryPanel";
 import { PoliceRadarPanel } from "@/components/banca/PoliceRadarPanel";
 import { ConfusingPairsDuel } from "@/components/banca/ConfusingPairsDuel";
 import { PoliceSprintArena } from "@/components/banca/PoliceSprintArena";
+import { BancaDossierPanel } from "@/components/banca/BancaDossierPanel";
 import { BANCA_PROFILES } from "@/content/bancas/catalog";
 import {
   FGV_ALL_FLASHCARDS,
@@ -41,6 +44,7 @@ import type { BancaSlug } from "@/types/banca";
 
 type HubTab =
   | "radar"
+  | "dossie"
   | "sprint"
   | "flashcards"
   | "fluxogramas"
@@ -49,6 +53,7 @@ type HubTab =
 
 const TABS: { id: HubTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "radar", label: "Radar Policial 80/20", icon: Shield },
+  { id: "dossie", label: "Dossiê & Referências", icon: BookMarked },
   { id: "sprint", label: "Sprint 15 min", icon: Zap },
   { id: "flashcards", label: "Flashcards SRS", icon: Brain },
   { id: "fluxogramas", label: "Fluxogramas", icon: GitBranch },
@@ -188,6 +193,13 @@ function BancaFocusDetailContent() {
                 <span>Backup / Portabilidade</span>
               </button>
 
+              <Link href="/materiais">
+                <PillButton variant="outline" size="sm">
+                  <Library className="w-3.5 h-3.5 text-[#10B981]" />
+                  <span>Biblioteca de Materiais (61)</span>
+                </PillButton>
+              </Link>
+
               <Link href="/questoes">
                 <PillButton variant="outline" size="sm">
                   <BookOpen className="w-3.5 h-3.5 text-[#0086FF]" />
@@ -311,6 +323,8 @@ function BancaFocusDetailContent() {
             }}
           />
         )}
+
+        {activeTab === "dossie" && <BancaDossierPanel banca={slug} />}
 
         {activeTab === "sprint" && (
           <PoliceSprintArena

@@ -7,6 +7,7 @@ import {
   Brain,
   CheckCircle2,
   ExternalLink,
+  Library,
   Scissors,
   XCircle,
   RotateCcw,
@@ -16,7 +17,7 @@ import { PillButton } from "@/components/ui/PillButton";
 import { BaseTextAccordion } from "./BaseTextAccordion";
 import { QuestionImageFrame } from "./QuestionImageFrame";
 import { ReadingComfortToggle } from "./ReadingComfortToggle";
-import { cn } from "@/lib/utils";
+import { cn, getMaterialHref } from "@/lib/utils";
 import { BancaStudyRepository } from "@/lib/repositories/banca-study-repository";
 import { useStudy } from "@/providers/study-provider";
 import type { QuestionRow, QuestionExamAppearance } from "@/types/database";
@@ -208,9 +209,13 @@ export function QuestionCard({
           <span className="px-2.5 py-1 rounded-full bg-[#0086FF]/15 text-[#92DEFF] border border-[#0086FF]/30 text-xs font-medium">
             {question.banca}
           </span>
-          <span className="px-3 py-1 rounded-full bg-white/[0.06] text-white text-xs font-medium">
+          <Link
+            href={getMaterialHref(question.discipline)}
+            title={`Abrir Material de Apoio de ${question.discipline}`}
+            className="px-3 py-1 rounded-full bg-white/[0.06] hover:bg-[#0086FF]/20 text-white hover:text-[#92DEFF] text-xs font-medium transition-colors"
+          >
             {question.discipline}
-          </span>
+          </Link>
           <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/[0.03] text-[#94A3B8] text-xs border border-white/[0.07]">
             {question.module}
           </span>
@@ -449,6 +454,13 @@ export function QuestionCard({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <Link href={getMaterialHref(question.discipline)}>
+                  <PillButton type="button" variant="outline" size="sm">
+                    <Library className="w-3.5 h-3.5 text-[#10B981]" />
+                    <span>Material de Apoio</span>
+                  </PillButton>
+                </Link>
+
                 <PillButton
                   type="button"
                   variant="outline"

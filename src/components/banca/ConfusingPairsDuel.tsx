@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Flame,
+  Library,
   RotateCcw,
   Swords,
   Trophy,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
-import { cn } from "@/lib/utils";
+import { cn, getMaterialHref } from "@/lib/utils";
 import type { ConfusingPairDuelItem } from "@/types/banca";
 
 interface ConfusingPairsDuelProps {
@@ -172,20 +173,26 @@ export function ConfusingPairsDuel({
             </p>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              {current.practiceKeyword ? (
-                <Link
-                  href={`/questoes?discipline=${encodeURIComponent(
-                    current.discipline
-                  )}&q=${encodeURIComponent(current.practiceKeyword)}`}
-                >
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href={getMaterialHref(current.discipline)}>
                   <PillButton variant="outline" size="sm">
-                    <span>Ver Questões Reais deste Par</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <Library className="w-3.5 h-3.5 text-[#10B981]" />
+                    <span>Revisar Base Teórica</span>
                   </PillButton>
                 </Link>
-              ) : (
-                <span />
-              )}
+                {current.practiceKeyword && (
+                  <Link
+                    href={`/questoes?discipline=${encodeURIComponent(
+                      current.discipline
+                    )}&q=${encodeURIComponent(current.practiceKeyword)}`}
+                  >
+                    <PillButton variant="outline" size="sm">
+                      <span>Ver Questões Reais deste Par</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </PillButton>
+                  </Link>
+                )}
+              </div>
 
               <PillButton
                 type="button"

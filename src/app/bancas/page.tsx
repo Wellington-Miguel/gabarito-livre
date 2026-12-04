@@ -4,22 +4,24 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
+  BookMarked,
   Brain,
   CheckCircle2,
   Clock,
   GitBranch,
+  Library,
   Lock,
   Shield,
   Sparkles,
   Swords,
   Target,
-  Zap,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
 import { BANCA_PROFILES } from "@/content/bancas/catalog";
 import {
   FGV_ALL_FLASHCARDS,
+  FGV_BANCA_REFERENCES,
   FGV_CONFUSING_PAIRS_DUELS,
   FGV_FLOWCHARTS,
   FGV_TIPS,
@@ -110,10 +112,16 @@ export default function BancasHubPage() {
                       <ArrowUpRight className="w-4 h-4" />
                     </PillButton>
                   </Link>
-                  <Link href="/bancas/fgv?tab=sprint">
+                  <Link href="/bancas/fgv?tab=dossie">
                     <PillButton variant="outline" size="lg">
-                      <Zap className="w-4 h-4 text-amber-300" />
-                      Sprint Diário (15 min)
+                      <BookMarked className="w-4 h-4 text-[#92DEFF]" />
+                      Dossiê & Bibliografia ({FGV_BANCA_REFERENCES.length})
+                    </PillButton>
+                  </Link>
+                  <Link href="/materiais">
+                    <PillButton variant="outline" size="lg">
+                      <Library className="w-4 h-4 text-[#10B981]" />
+                      Material de Apoio (61 Matérias)
                     </PillButton>
                   </Link>
                 </div>

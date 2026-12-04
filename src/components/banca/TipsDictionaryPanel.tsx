@@ -6,13 +6,14 @@ import {
   ArrowUpRight,
   BookMarked,
   CheckCircle2,
+  Library,
   Lightbulb,
   Search,
   ShieldAlert,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
-import { cn } from "@/lib/utils";
+import { cn, getMaterialHref } from "@/lib/utils";
 import type { BancaTip, TipCategory } from "@/types/banca";
 
 interface TipsDictionaryPanelProps {
@@ -178,8 +179,16 @@ export function TipsDictionaryPanel({
                 </div>
               </div>
 
-              {tip.practiceKeyword && (
-                <div className="pt-2 border-t border-white/[0.07] flex justify-end">
+              <div className="pt-2 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+                <Link
+                  href={getMaterialHref(tip.discipline)}
+                  className="inline-flex items-center gap-1.5 text-xs text-[#10B981] hover:text-white transition-colors"
+                >
+                  <Library className="w-3.5 h-3.5" />
+                  <span>Estudar Base Teórica & Mapa</span>
+                </Link>
+
+                {tip.practiceKeyword && (
                   <Link
                     href={`/questoes?discipline=${encodeURIComponent(
                       tip.discipline
@@ -191,8 +200,8 @@ export function TipsDictionaryPanel({
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </PillButton>
                   </Link>
-                </div>
-              )}
+                )}
+              </div>
             </GlassCard>
           );
         })}

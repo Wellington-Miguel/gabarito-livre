@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "generate:banca": "node scripts/generate-banca-ollama.mjs"
+    "generate:banca": "node scripts/generate-banca-ollama.mjs",
+    "extract:laws": "node scripts/ingest-materials-and-laws.mjs --extract-planalto --mine-incidence",
+    "ingest:materials": "node scripts/ingest-materials-and-laws.mjs --all"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
